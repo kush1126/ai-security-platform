@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Data (leading slash: only the top-level data folder, NOT src/sentinel_ai/data/)
+/data/raw/
+/data/processed/
+/data/splits/
+*.zip
+
+# Model artifacts
+/artifacts/
+
+# Frontend
+node_modules/
+/frontend/dist/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
