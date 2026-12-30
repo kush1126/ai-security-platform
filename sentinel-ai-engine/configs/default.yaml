@@ -1,0 +1,91 @@
+# Sentinel AI Engine - default configuration
+# Single source of truth for dataset loading, splitting, and reproducibility.
+
+project:
+  name: sentinel-ai-engine
+  seed: 42
+  device: auto  # "auto" picks CUDA when available, otherwise CPU
+
+dataset:
+  path: "C:/Users/maury/sentinel-data/PhiUSIIL_Phishing_URL_Dataset.csv"
+  encoding: "utf-8-sig"  # Strips the UTF-8 BOM on the first column (FILENAME)
+  expected_columns: 56
+  url_column: "URL"
+  raw_label_column: "label"
+  # Fixed rule: phishing = 1, legitimate = 0 (target = 1 - raw_label)
+  invert_label: true
+
+columns:
+  metadata:
+    - "FILENAME"
+  raw_strings:
+    - "URL"
+    - "Domain"
+    - "TLD"
+  leakage_candidates:
+    - "URLSimilarityIndex"
+    - "TLDLegitimateProb"
+    - "URLCharProb"
+  csv_url_lexical_reference:
+    - "URLLength"
+    - "DomainLength"
+    - "IsDomainIP"
+    - "CharContinuationRate"
+    - "TLDLength"
+    - "NoOfSubDomain"
+    - "HasObfuscation"
+    - "NoOfObfuscatedChar"
+    - "ObfuscationRatio"
+    - "NoOfLettersInURL"
+    - "LetterRatioInURL"
+    - "NoOfDegitsInURL"
+    - "DegitRatioInURL"
+    - "NoOfEqualsInURL"
+    - "NoOfQMarkInURL"
+    - "NoOfAmpersandInURL"
+    - "NoOfOtherSpecialCharsInURL"
+    - "SpacialCharRatioInURL"
+    - "IsHTTPS"
+  webpage_excluded:
+    - "LineOfCode"
+    - "LargestLineLength"
+    - "HasTitle"
+    - "Title"
+    - "DomainTitleMatchScore"
+    - "URLTitleMatchScore"
+    - "HasFavicon"
+    - "Robots"
+    - "IsResponsive"
+    - "NoOfURLRedirect"
+    - "NoOfSelfRedirect"
+    - "HasDescription"
+    - "NoOfPopup"
+    - "NoOfiFrame"
+    - "HasExternalFormSubmit"
+    - "HasSocialNet"
+    - "HasSubmitButton"
+    - "HasHiddenFields"
+    - "HasPasswordField"
+    - "Bank"
+    - "Pay"
+    - "Crypto"
+    - "HasCopyrightInfo"
+    - "NoOfImage"
+    - "NoOfCSS"
+    - "NoOfJS"
+    - "NoOfSelfRef"
+    - "NoOfEmptyRef"
+    - "NoOfExternalRef"
+
+split:
+  seed: 42
+  n_folds: 20           # 20 stratified-group folds -> 14 / 3 / 3 = 70% / 15% / 15%
+  train_folds: 14
+  val_folds: 3
+  test_folds: 3
+
+paths:
+  splits_dir: "data/splits"
+  processed_dir: "data/processed"
+  artifacts_dir: "artifacts"
+  eda_dir: "artifacts/eda"

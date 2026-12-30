@@ -6,9 +6,9 @@ The AI/ML module of the AI Security Platform. It will detect phishing URLs from 
 
 ## Status
 
-Phase 1 (planning) complete and approved on 2026-12-30; dependencies installed in `sentinel-ai` with CUDA PyTorch. No model code exists yet and no performance has been measured.
+Phase 2 (dataset validation, leakage/shortcut audit, offline domain-aware split, and EDA) complete. No model has been trained yet and no model performance has been measured.
 
-See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md) for scope and design decisions.
+See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md), [docs/DATASET.md](docs/DATASET.md), and [docs/FEATURE_ENGINEERING.md](docs/FEATURE_ENGINEERING.md).
 
 ## Setup (Windows PowerShell)
 
