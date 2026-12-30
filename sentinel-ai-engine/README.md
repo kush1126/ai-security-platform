@@ -6,7 +6,7 @@ The AI/ML module of the AI Security Platform. It will detect phishing URLs from 
 
 ## Status
 
-Phase 6 (standalone FastAPI service with all 6 endpoints, Pydantic v2 validation, CORS for local UI, and API tests) complete. Small React test UI is next (Phase 7).
+Phase 7 (small internal React + Vite + Recharts test UI in `frontend/`) built (`vite build` passed). Comprehensive documentation & integration contract are next (Phase 8).
 
 See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md), [docs/DATASET.md](docs/DATASET.md), [docs/FEATURE_ENGINEERING.md](docs/FEATURE_ENGINEERING.md), [docs/BASELINES.md](docs/BASELINES.md), [docs/NEURAL_NETWORK.md](docs/NEURAL_NETWORK.md), and [docs/API.md](docs/API.md).
 
