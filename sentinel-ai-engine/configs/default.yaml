@@ -89,3 +89,10 @@ paths:
   processed_dir: "data/processed"
   artifacts_dir: "artifacts"
   eda_dir: "artifacts/eda"
+
+inference:
+  default_model: "pytorch_mlp"
+  default_mode: "stripped"
+  max_url_length: 4096
+  max_batch_size: 500
+  default_top_k_features: 8

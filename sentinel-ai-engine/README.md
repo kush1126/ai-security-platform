@@ -6,7 +6,7 @@ The AI/ML module of the AI Security Platform. It will detect phishing URLs from 
 
 ## Status
 
-Phase 4 (PyTorch MLP `input-128-64-32-1 logit` trained on CUDA and compared against all 3 baselines across `full`, `stripped`, and `host_only` modes) complete. Inference engine & explainability are next (Phase 5).
+Phase 5 (offline inference engine & exact per-URL explainability across all 4 trained model families, with schema guards and bias warnings) complete. FastAPI service is next (Phase 6).
 
 See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md), [docs/DATASET.md](docs/DATASET.md), [docs/FEATURE_ENGINEERING.md](docs/FEATURE_ENGINEERING.md), [docs/BASELINES.md](docs/BASELINES.md), and [docs/NEURAL_NETWORK.md](docs/NEURAL_NETWORK.md).
 
