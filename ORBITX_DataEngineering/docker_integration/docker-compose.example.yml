@@ -1,0 +1,14 @@
+# Example ONLY — do NOT overwrite Ashu's existing docker-compose.yml.
+# Mounts the ORBIT-X prepared data directory read-only into the backend/ML container.
+
+services:
+  orbitx-backend:
+    image: python:3.13-slim
+    environment:
+      - ORBITX_DATA_DIR=/app/data
+    volumes:
+      # Option 1 (full prepared dataset):
+      - ../data:/app/data:ro
+      # Option 2 (lightweight representative sample for local dev):
+      # - ../data/samples:/app/data:ro
+    command: python -c "from docker_integration.data_loader import OrbitXDataLoader; print(OrbitXDataLoader().health_check())"

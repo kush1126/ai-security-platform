@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "2026-12-30T17:01:11.601170+00:00",
+  "elapsed_seconds": 34.4,
+  "random_seed": 42,
+  "split_method": "grouped_stratified_by_case_id_on_benchmark_and_fault_type",
+  "total_cases": 270,
+  "cases_per_split": {
+    "train": 186,
+    "test": 42,
+    "val": 42
+  },
+  "fault_distribution_by_split": {
+    "test": {
+      "cpu": 6,
+      "delay": 9,
+      "disk": 6,
+      "loss": 6,
+      "mem": 9,
+      "socket": 6
+    },
+    "train": {
+      "cpu": 30,
+      "delay": 30,
+      "disk": 33,
+      "loss": 30,
+      "mem": 30,
+      "socket": 33
+    },
+    "val": {
+      "cpu": 9,
+      "delay": 6,
+      "disk": 6,
+      "loss": 9,
+      "mem": 6,
+      "socket": 6
+    }
+  },
+  "benchmark_distribution_by_split": {
+    "test": {
+      "RE2-OB": 14,
+      "RE2-SS": 14,
+      "RE2-TT": 14
+    },
+    "train": {
+      "RE2-OB": 62,
+      "RE2-SS": 62,
+      "RE2-TT": 62
+    },
+    "val": {
+      "RE2-OB": 14,
+      "RE2-SS": 14,
+      "RE2-TT": 14
+    }
+  },
+  "window_split_stats": {
+    "train": {
+      "normal_rows": 4242960,
+      "anomaly_rows": 4248853,
+      "cases": 186
+    },
+    "val": {
+      "normal_rows": 959040,
+      "anomaly_rows": 955955,
+      "cases": 42
+    },
+    "test": {
+      "normal_rows": 960480,
+      "anomaly_rows": 954660,
+      "cases": 42
+    }
+  },
+  "root_cause_incident_counts": {
+    "train": 186,
+    "val": 42,
+    "test": 42
+  },
+  "remediation_records": 0,
+  "adversarial_records": 0,
+  "storage_bytes": {
+    "normal_operations_bytes": 72397182,
+    "anomalies_bytes": 71902846,
+    "root_causes_bytes": 2205505
+  },
+  "storage_human": {
+    "normal_operations_bytes": "69.04 MB",
+    "anomalies_bytes": "68.57 MB",
+    "root_causes_bytes": "2.10 MB"
+  }
+}

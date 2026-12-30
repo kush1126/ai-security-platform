@@ -1,0 +1,152 @@
+{
+  "case_id": "re2ob_checkoutservice_cpu_2",
+  "dataset": "RE2-OB",
+  "system": "ob",
+  "root_cause_service": "checkoutservice",
+  "fault": "cpu",
+  "injection_timestamp_utc": "2024-02-21T00:29:21+00:00",
+  "time_start_utc": "2024-02-21T00:17:21+00:00",
+  "time_end_utc": "2024-02-21T00:32:50+00:00",
+  "has_logs": true,
+  "has_metrics": true,
+  "has_traces": true,
+  "missing_modalities": [],
+  "correlated_window_rows": 13020,
+  "multi_modal_window_rows": 7551,
+  "three_modal_window_rows": 2717,
+  "exact_id_window_rows": 0,
+  "inferred_cooccurrence_rows": 2730,
+  "unique_services_observed": 14,
+  "services_observed": [
+    "adservice",
+    "cartservice",
+    "checkoutservice",
+    "currencyservice",
+    "emailservice",
+    "frontend",
+    "frontend-external",
+    "inboundpassthroughclusteripv4",
+    "passthroughcluster",
+    "paymentservice",
+    "productcatalogservice",
+    "recommendationservice",
+    "redis",
+    "shippingservice"
+  ],
+  "logs_summary": {
+    "log_rows_total": 110067,
+    "log_explicit_trace_id_candidates": 0,
+    "log_exact_trace_id_matches": 0,
+    "log_error_level_total": 0,
+    "log_warn_level_total": 0,
+    "log_error_keyword_total": 179,
+    "log_services": [
+      "adservice",
+      "cartservice",
+      "checkoutservice",
+      "currencyservice",
+      "emailservice",
+      "frontend",
+      "paymentservice",
+      "recommendationservice",
+      "redis",
+      "shippingservice"
+    ]
+  },
+  "metrics_summary": {
+    "metric_long_rows_total": 68820,
+    "metric_observed_rows": 66846,
+    "metric_services": [
+      "adservice",
+      "cartservice",
+      "checkoutservice",
+      "currencyservice",
+      "emailservice",
+      "frontend",
+      "frontend-external",
+      "inboundpassthroughclusteripv4",
+      "passthroughcluster",
+      "paymentservice",
+      "productcatalogservice",
+      "recommendationservice",
+      "redis",
+      "shippingservice"
+    ]
+  },
+  "traces_summary": {
+    "trace_spans_total": 199960,
+    "trace_unique_total": 12257,
+    "trace_exact_parent_child_links": 187535,
+    "trace_orphan_spans_total": 236,
+    "trace_error_spans_total": 0,
+    "trace_services": [
+      "checkoutservice",
+      "currencyservice",
+      "emailservice",
+      "frontend",
+      "paymentservice",
+      "productcatalogservice",
+      "recommendationservice"
+    ]
+  },
+  "root_cause_service_telemetry_shifts": {
+    "pre_injection_windows": 720,
+    "post_injection_windows": 210,
+    "metrics": {
+      "cpu": {
+        "pre_mean": 0.485441,
+        "post_mean": 14.77406,
+        "delta": 14.288619,
+        "pct_change": 2943.43
+      },
+      "memory": {
+        "pre_mean": 13210817.422222,
+        "post_mean": 17471761.066667,
+        "delta": 4260943.644445,
+        "pct_change": 32.25
+      },
+      "disk_io": {
+        "pre_mean": 0.0,
+        "post_mean": 0.0,
+        "delta": 0.0,
+        "pct_change": null
+      },
+      "socket": {
+        "pre_mean": 9.0,
+        "post_mean": 10.519048,
+        "delta": 1.519048,
+        "pct_change": 16.88
+      },
+      "latency_p50": {
+        "pre_mean": 0.082568,
+        "post_mean": 0.175788,
+        "delta": 0.09322,
+        "pct_change": 112.9
+      },
+      "latency_p90": {
+        "pre_mean": 0.214143,
+        "post_mean": 0.374258,
+        "delta": 0.160115,
+        "pct_change": 74.77
+      },
+      "workload": {
+        "pre_mean": 1.074282,
+        "post_mean": 0.855381,
+        "delta": -0.218901,
+        "pct_change": -20.38
+      }
+    },
+    "trace_mean_duration_ms_pre": 11.694234,
+    "trace_mean_duration_ms_post": 20.631742,
+    "trace_error_spans_pre": 0,
+    "trace_error_spans_post": 0,
+    "log_error_level_pre": 0,
+    "log_error_level_post": 0,
+    "log_error_keyword_pre": 0,
+    "log_error_keyword_post": 0
+  },
+  "correlation_window_file": "data/correlated/service_windows/re2ob_checkoutservice_cpu_2.parquet",
+  "source_references": "data/processed/logs/re2ob_checkoutservice_cpu_2.parquet;data/processed/metrics/long/re2ob_checkoutservice_cpu_2.parquet;data/processed/metrics/wide/re2ob_checkoutservice_cpu_2.parquet;data/processed/traces/re2ob_checkoutservice_cpu_2.parquet",
+  "validation_passed": true,
+  "validation_errors": []
+}

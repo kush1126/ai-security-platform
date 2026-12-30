@@ -1,0 +1,1722 @@
+{
+  "repository": {
+    "repo_id": "phamquiluan/RCAEval",
+    "sha": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+    "last_modified": "2026-11-21 11:21:39+00:00",
+    "tags": [
+      "language:en",
+      "license:mit",
+      "size_categories:n<1K",
+      "format:parquet",
+      "modality:tabular",
+      "modality:text",
+      "library:datasets",
+      "library:pandas",
+      "library:polars",
+      "library:mlcroissant",
+      "arxiv:2412.17015",
+      "region:us",
+      "arxiv:2412.17015",
+      "root-cause-analysis",
+      "microservices",
+      "observability",
+      "aiops",
+      "telemetry",
+      "anomaly-detection"
+    ],
+    "total_files": 2080,
+    "total_bytes": 3442302693,
+    "total_size_human": "3.21 GB",
+    "total_case_directories": 735,
+    "root_files": [
+      {
+        "filename": ".gitattributes",
+        "size_bytes": 2504,
+        "size_human": "2.45 KB"
+      },
+      {
+        "filename": "README.md",
+        "size_bytes": 7887,
+        "size_human": "7.70 KB"
+      },
+      {
+        "filename": "cases.parquet",
+        "size_bytes": 31157,
+        "size_human": "30.43 KB"
+      }
+    ],
+    "special_deployment_or_remediation_files": [],
+    "benchmarks": {
+      "re1": {
+        "case_count": 375,
+        "total_bytes": 120695888,
+        "total_size_human": "115.10 MB",
+        "systems": {
+          "ob": 125,
+          "ss": 125,
+          "tt": 125
+        },
+        "file_counts": {
+          "inject_time.txt": 375,
+          "metrics.parquet": 375
+        },
+        "file_sizes_human": {
+          "inject_time.txt": "3.66 KB",
+          "metrics.parquet": "115.10 MB"
+        },
+        "file_combinations": {
+          "inject_time.txt, metrics.parquet": 375
+        }
+      },
+      "re2": {
+        "case_count": 270,
+        "total_bytes": 2989319121,
+        "total_size_human": "2.78 GB",
+        "systems": {
+          "ob": 90,
+          "ss": 90,
+          "tt": 90
+        },
+        "file_counts": {
+          "inject_time.txt": 270,
+          "logs.parquet": 269,
+          "metrics.parquet": 270,
+          "traces.parquet": 180
+        },
+        "file_sizes_human": {
+          "inject_time.txt": "2.64 KB",
+          "logs.parquet": "354.75 MB",
+          "metrics.parquet": "108.45 MB",
+          "traces.parquet": "2.33 GB"
+        },
+        "file_combinations": {
+          "inject_time.txt, logs.parquet, metrics.parquet": 90,
+          "inject_time.txt, logs.parquet, metrics.parquet, traces.parquet": 179,
+          "inject_time.txt, metrics.parquet, traces.parquet": 1
+        }
+      },
+      "re3": {
+        "case_count": 90,
+        "total_bytes": 332246136,
+        "total_size_human": "316.85 MB",
+        "systems": {
+          "ob": 30,
+          "ss": 30,
+          "tt": 30
+        },
+        "file_counts": {
+          "inject_time.txt": 90,
+          "logs.parquet": 90,
+          "metrics.parquet": 90,
+          "root_cause.txt": 8,
+          "traces.parquet": 60
+        },
+        "file_sizes_human": {
+          "inject_time.txt": "900.00 B",
+          "logs.parquet": "47.28 MB",
+          "metrics.parquet": "33.27 MB",
+          "root_cause.txt": "1.68 KB",
+          "traces.parquet": "236.30 MB"
+        },
+        "file_combinations": {
+          "inject_time.txt, logs.parquet, metrics.parquet": 22,
+          "inject_time.txt, logs.parquet, metrics.parquet, root_cause.txt": 8,
+          "inject_time.txt, logs.parquet, metrics.parquet, traces.parquet": 60
+        }
+      }
+    },
+    "re2_storage_by_system": {
+      "ob": {
+        "case_count": 90,
+        "total_bytes": 922484805,
+        "total_size_human": "879.75 MB"
+      },
+      "ss": {
+        "case_count": 90,
+        "total_bytes": 101086392,
+        "total_size_human": "96.40 MB"
+      },
+      "tt": {
+        "case_count": 90,
+        "total_bytes": 1965747924,
+        "total_size_human": "1.83 GB"
+      }
+    },
+    "smallest_re2_cases_by_system": {
+      "ob": {
+        "case_id": "re2ob_checkoutservice_cpu_2",
+        "total_bytes": 5745561,
+        "total_size_human": "5.48 MB",
+        "files": {
+          "inject_time.txt": {
+            "bytes": 10,
+            "size_human": "10.00 B"
+          },
+          "logs.parquet": {
+            "bytes": 191241,
+            "size_human": "186.76 KB"
+          },
+          "metrics.parquet": {
+            "bytes": 127755,
+            "size_human": "124.76 KB"
+          },
+          "traces.parquet": {
+            "bytes": 5426555,
+            "size_human": "5.18 MB"
+          }
+        }
+      },
+      "ss": {
+        "case_id": "re2ss_user_loss_1",
+        "total_bytes": 769986,
+        "total_size_human": "751.94 KB",
+        "files": {
+          "inject_time.txt": {
+            "bytes": 10,
+            "size_human": "10.00 B"
+          },
+          "logs.parquet": {
+            "bytes": 608605,
+            "size_human": "594.34 KB"
+          },
+          "metrics.parquet": {
+            "bytes": 161371,
+            "size_human": "157.59 KB"
+          }
+        }
+      },
+      "tt": {
+        "case_id": "re2tt_ts-order-service_socket_2",
+        "total_bytes": 5138874,
+        "total_size_human": "4.90 MB",
+        "files": {
+          "inject_time.txt": {
+            "bytes": 10,
+            "size_human": "10.00 B"
+          },
+          "logs.parquet": {
+            "bytes": 551581,
+            "size_human": "538.65 KB"
+          },
+          "metrics.parquet": {
+            "bytes": 834787,
+            "size_human": "815.22 KB"
+          },
+          "traces.parquet": {
+            "bytes": 3752496,
+            "size_human": "3.58 MB"
+          }
+        }
+      }
+    }
+  },
+  "cases_index": {
+    "row_count": 735,
+    "column_count": 22,
+    "schema": [
+      {
+        "name": "case",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "dataset",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "suite",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "system",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "system_name",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "root_cause_service",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "fault",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "fault_description",
+        "type": "large_string",
+        "nullable": true
+      },
+      {
+        "name": "repetition",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "inject_time",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "n_metrics",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "n_timesteps",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "time_start",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "time_end",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "duration_minutes",
+        "type": "double",
+        "nullable": true
+      },
+      {
+        "name": "normal_timesteps",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "faulty_timesteps",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "has_logs",
+        "type": "bool",
+        "nullable": true
+      },
+      {
+        "name": "n_logs",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "has_traces",
+        "type": "bool",
+        "nullable": true
+      },
+      {
+        "name": "n_traces",
+        "type": "int64",
+        "nullable": true
+      },
+      {
+        "name": "has_root_cause_file",
+        "type": "bool",
+        "nullable": true
+      }
+    ],
+    "columns": {
+      "case": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 735
+      },
+      "dataset": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 9,
+        "value_counts": {
+          "RE1-OB": 125,
+          "RE1-SS": 125,
+          "RE1-TT": 125,
+          "RE2-OB": 90,
+          "RE2-SS": 90,
+          "RE2-TT": 90,
+          "RE3-OB": 30,
+          "RE3-SS": 30,
+          "RE3-TT": 30
+        }
+      },
+      "suite": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 3,
+        "value_counts": {
+          "RE1": 375,
+          "RE2": 270,
+          "RE3": 90
+        }
+      },
+      "system": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 3,
+        "value_counts": {
+          "ob": 245,
+          "ss": 245,
+          "tt": 245
+        }
+      },
+      "system_name": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 3,
+        "value_counts": {
+          "Online Boutique": 245,
+          "Sock Shop": 245,
+          "Train Ticket": 245
+        }
+      },
+      "root_cause_service": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 18,
+        "value_counts": {
+          "ts-auth-service": 58,
+          "ts-route-service": 58,
+          "carts": 55,
+          "orders": 52,
+          "currencyservice": 46,
+          "checkoutservice": 43,
+          "productcatalogservice": 43,
+          "catalogue": 43,
+          "payment": 43,
+          "user": 43,
+          "ts-order-service": 43,
+          "ts-train-service": 43,
+          "ts-travel-service": 43,
+          "adservice": 34,
+          "emailservice": 33,
+          "cartservice": 28,
+          "recommendationservice": 18,
+          "front-end": 9
+        }
+      },
+      "fault": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 11,
+        "value_counts": {
+          "cpu": 120,
+          "delay": 120,
+          "disk": 120,
+          "loss": 120,
+          "mem": 120,
+          "socket": 45,
+          "f3": 26,
+          "f1": 26,
+          "f4": 19,
+          "f2": 13,
+          "f5": 6
+        }
+      },
+      "fault_description": {
+        "dtype": "str",
+        "null_count": 0,
+        "unique_count": 11,
+        "value_counts": {
+          "CPU stress": 120,
+          "network delay": 120,
+          "disk I/O stress": 120,
+          "network packet loss": 120,
+          "memory stress": 120,
+          "socket exhaustion": 45,
+          "code-level fault F3": 26,
+          "code-level fault F1": 26,
+          "code-level fault F4": 19,
+          "code-level fault F2": 13,
+          "code-level fault F5": 6
+        }
+      },
+      "repetition": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 6,
+        "value_counts": {
+          "1": 192,
+          "2": 192,
+          "3": 192,
+          "4": 82,
+          "5": 76,
+          "6": 1
+        }
+      },
+      "inject_time": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 735
+      },
+      "n_metrics": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 88
+      },
+      "n_timesteps": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 11,
+        "value_counts": {
+          "1441": 328,
+          "721": 223,
+          "961": 99,
+          "4201": 49,
+          "1801": 30,
+          "2679": 1,
+          "647": 1,
+          "607": 1,
+          "848": 1,
+          "930": 1,
+          "1004": 1
+        }
+      },
+      "time_start": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 735
+      },
+      "time_end": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 735
+      },
+      "duration_minutes": {
+        "dtype": "float64",
+        "null_count": 0,
+        "unique_count": 11,
+        "value_counts": {
+          "24.0": 328,
+          "12.0": 223,
+          "16.0": 99,
+          "70.0": 49,
+          "30.0": 30,
+          "44.6": 1,
+          "10.8": 1,
+          "10.1": 1,
+          "14.1": 1,
+          "15.5": 1,
+          "16.7": 1
+        }
+      },
+      "normal_timesteps": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 5,
+        "value_counts": {
+          "720": 330,
+          "360": 225,
+          "480": 100,
+          "2100": 50,
+          "900": 30
+        }
+      },
+      "faulty_timesteps": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 11,
+        "value_counts": {
+          "721": 328,
+          "361": 223,
+          "481": 99,
+          "2101": 49,
+          "901": 30,
+          "579": 1,
+          "287": 1,
+          "247": 1,
+          "368": 1,
+          "210": 1,
+          "284": 1
+        }
+      },
+      "has_logs": {
+        "dtype": "bool",
+        "null_count": 0,
+        "unique_count": 2,
+        "value_counts": {
+          "False": 376,
+          "True": 359
+        }
+      },
+      "n_logs": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 357
+      },
+      "has_traces": {
+        "dtype": "bool",
+        "null_count": 0,
+        "unique_count": 2,
+        "value_counts": {
+          "False": 495,
+          "True": 240
+        }
+      },
+      "n_traces": {
+        "dtype": "int64",
+        "null_count": 0,
+        "unique_count": 241
+      },
+      "has_root_cause_file": {
+        "dtype": "bool",
+        "null_count": 0,
+        "unique_count": 2,
+        "value_counts": {
+          "False": 727,
+          "True": 8
+        }
+      }
+    },
+    "sample_rows": [
+      {
+        "case": "re1ob_adservice_cpu_1",
+        "dataset": "RE1-OB",
+        "suite": "RE1",
+        "system": "ob",
+        "system_name": "Online Boutique",
+        "root_cause_service": "adservice",
+        "fault": "cpu",
+        "fault_description": "CPU stress",
+        "repetition": 1,
+        "inject_time": 1685202688,
+        "n_metrics": 49,
+        "n_timesteps": 4201,
+        "time_start": 1685200588,
+        "time_end": 1685204788,
+        "duration_minutes": 70.0,
+        "normal_timesteps": 2100,
+        "faulty_timesteps": 2101,
+        "has_logs": false,
+        "n_logs": 0,
+        "has_traces": false,
+        "n_traces": 0,
+        "has_root_cause_file": false
+      },
+      {
+        "case": "re1ob_adservice_cpu_2",
+        "dataset": "RE1-OB",
+        "suite": "RE1",
+        "system": "ob",
+        "system_name": "Online Boutique",
+        "root_cause_service": "adservice",
+        "fault": "cpu",
+        "fault_description": "CPU stress",
+        "repetition": 2,
+        "inject_time": 1685206967,
+        "n_metrics": 49,
+        "n_timesteps": 4201,
+        "time_start": 1685204867,
+        "time_end": 1685209067,
+        "duration_minutes": 70.0,
+        "normal_timesteps": 2100,
+        "faulty_timesteps": 2101,
+        "has_logs": false,
+        "n_logs": 0,
+        "has_traces": false,
+        "n_traces": 0,
+        "has_root_cause_file": false
+      },
+      {
+        "case": "re1ob_adservice_cpu_3",
+        "dataset": "RE1-OB",
+        "suite": "RE1",
+        "system": "ob",
+        "system_name": "Online Boutique",
+        "root_cause_service": "adservice",
+        "fault": "cpu",
+        "fault_description": "CPU stress",
+        "repetition": 3,
+        "inject_time": 1685211245,
+        "n_metrics": 49,
+        "n_timesteps": 4201,
+        "time_start": 1685209145,
+        "time_end": 1685213345,
+        "duration_minutes": 70.0,
+        "normal_timesteps": 2100,
+        "faulty_timesteps": 2101,
+        "has_logs": false,
+        "n_logs": 0,
+        "has_traces": false,
+        "n_traces": 0,
+        "has_root_cause_file": false
+      }
+    ],
+    "alignment_with_repo": {
+      "case": {
+        "index_rows": 735,
+        "unique_in_index": 735,
+        "repo_case_dirs": 735,
+        "exact_matches": 735,
+        "in_index_only_count": 0,
+        "in_repo_only_count": 0
+      }
+    },
+    "re2_breakdown": {
+      "total_cases": 270,
+      "by_dataset": {
+        "RE2-OB": {
+          "cases": 90,
+          "system_name": "Online Boutique",
+          "root_cause_services": [
+            "checkoutservice",
+            "currencyservice",
+            "emailservice",
+            "productcatalogservice",
+            "recommendationservice"
+          ],
+          "service_counts": {
+            "checkoutservice": 18,
+            "currencyservice": 18,
+            "emailservice": 18,
+            "productcatalogservice": 18,
+            "recommendationservice": 18
+          },
+          "fault_counts": {
+            "cpu": 15,
+            "delay": 15,
+            "disk": 15,
+            "loss": 15,
+            "mem": 15,
+            "socket": 15
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "has_logs_count": 90,
+          "has_traces_count": 90,
+          "has_root_cause_file_count": 0,
+          "metrics_per_case_range": [
+            69,
+            77
+          ],
+          "timesteps_per_case_range": [
+            930,
+            1441
+          ],
+          "duration_minutes_unique": [
+            15.5,
+            16.7,
+            24.0
+          ],
+          "logs_per_case_range": [
+            110067,
+            180925
+          ],
+          "traces_per_case_range": [
+            199960,
+            412741
+          ],
+          "total_log_rows": 15053223,
+          "total_trace_rows": 34461235
+        },
+        "RE2-SS": {
+          "cases": 90,
+          "system_name": "Sock Shop",
+          "root_cause_services": [
+            "carts",
+            "catalogue",
+            "orders",
+            "payment",
+            "user"
+          ],
+          "service_counts": {
+            "carts": 18,
+            "catalogue": 18,
+            "orders": 18,
+            "payment": 18,
+            "user": 18
+          },
+          "fault_counts": {
+            "cpu": 15,
+            "delay": 15,
+            "disk": 15,
+            "loss": 15,
+            "mem": 15,
+            "socket": 15
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "has_logs_count": 90,
+          "has_traces_count": 0,
+          "has_root_cause_file_count": 0,
+          "metrics_per_case_range": [
+            74,
+            82
+          ],
+          "timesteps_per_case_range": [
+            1441,
+            1441
+          ],
+          "duration_minutes_unique": [
+            24.0
+          ],
+          "logs_per_case_range": [
+            53507,
+            92962
+          ],
+          "traces_per_case_range": [
+            0,
+            0
+          ],
+          "total_log_rows": 7566220,
+          "total_trace_rows": 0
+        },
+        "RE2-TT": {
+          "cases": 90,
+          "system_name": "Train Ticket",
+          "root_cause_services": [
+            "ts-auth-service",
+            "ts-order-service",
+            "ts-route-service",
+            "ts-train-service",
+            "ts-travel-service"
+          ],
+          "service_counts": {
+            "ts-auth-service": 18,
+            "ts-order-service": 18,
+            "ts-route-service": 18,
+            "ts-train-service": 18,
+            "ts-travel-service": 18
+          },
+          "fault_counts": {
+            "cpu": 15,
+            "delay": 15,
+            "disk": 15,
+            "loss": 15,
+            "mem": 15,
+            "socket": 15
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "has_logs_count": 89,
+          "has_traces_count": 90,
+          "has_root_cause_file_count": 0,
+          "metrics_per_case_range": [
+            340,
+            376
+          ],
+          "timesteps_per_case_range": [
+            1441,
+            1441
+          ],
+          "duration_minutes_unique": [
+            24.0
+          ],
+          "logs_per_case_range": [
+            0,
+            314211
+          ],
+          "traces_per_case_range": [
+            122969,
+            1535674
+          ],
+          "total_log_rows": 21012021,
+          "total_trace_rows": 67345051
+        }
+      },
+      "missing_logs_cases": [
+        {
+          "case": "re2tt_ts-auth-service_cpu_1",
+          "dataset": "RE2-TT",
+          "root_cause_service": "ts-auth-service",
+          "fault": "cpu"
+        }
+      ],
+      "missing_traces_by_dataset": {
+        "RE2-SS": 90
+      },
+      "fault_descriptions": {
+        "cpu": "CPU stress",
+        "delay": "network delay",
+        "disk": "disk I/O stress",
+        "loss": "network packet loss",
+        "mem": "memory stress",
+        "socket": "socket exhaustion"
+      },
+      "time_range_utc": {
+        "earliest_start": "2024-01-15 17:30:22+00:00",
+        "latest_end": "2024-02-24 23:43:45+00:00"
+      }
+    },
+    "re3_root_cause_files": {
+      "total_cases": 90,
+      "has_root_cause_file_count": 8,
+      "cases_with_root_cause_file": [
+        "re3ss_carts_f1_1",
+        "re3ss_carts_f1_2",
+        "re3ss_carts_f3_1",
+        "re3ss_carts_f3_2",
+        "re3ss_front-end_f1_1",
+        "re3ss_front-end_f1_2",
+        "re3ss_front-end_f2_1",
+        "re3ss_front-end_f2_2"
+      ]
+    }
+  },
+  "sample_case_schemas": {
+    "ob": {
+      "case_id": "re2ob_checkoutservice_cpu_2",
+      "total_size_human": "5.48 MB",
+      "files": {
+        "inject_time.txt": {
+          "raw_value": "1708475361",
+          "parsed_utc": "2024-02-21 00:29:21+00:00"
+        },
+        "metrics.parquet": {
+          "rows": 930,
+          "columns_count": 75,
+          "schema": [
+            {
+              "name": "time",
+              "type": "int64"
+            },
+            {
+              "name": "adservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "cartservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "checkoutservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "currencyservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "emailservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "frontend_cpu",
+              "type": "double"
+            },
+            {
+              "name": "paymentservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "productcatalogservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "recommendationservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "redis_cpu",
+              "type": "double"
+            },
+            {
+              "name": "shippingservice_cpu",
+              "type": "double"
+            },
+            {
+              "name": "adservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "cartservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "checkoutservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "currencyservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "emailservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "frontend_mem",
+              "type": "double"
+            },
+            {
+              "name": "paymentservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "productcatalogservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "recommendationservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "redis_mem",
+              "type": "double"
+            },
+            {
+              "name": "shippingservice_mem",
+              "type": "double"
+            },
+            {
+              "name": "adservice_diskio",
+              "type": "double"
+            },
+            {
+              "name": "checkoutservice_diskio",
+              "type": "double"
+            }
+          ],
+          "schema_truncated": true,
+          "null_counts_top": {
+            "PassthroughCluster_workload": 898,
+            "InboundPassthroughClusterIpv4_workload": 895,
+            "checkoutservice_diskio": 35,
+            "shippingservice_cpu": 20,
+            "adservice_cpu": 20,
+            "adservice_diskio": 20,
+            "frontend_cpu": 15,
+            "productcatalogservice_diskio": 14,
+            "productcatalogservice_cpu": 14,
+            "redis_cpu": 8
+          },
+          "exact_duplicate_rows": 0,
+          "time_dtype": "int64",
+          "time_min_raw": "1708474641",
+          "time_max_raw": "1708475570",
+          "service_prefixes": [
+            "InboundPassthroughClusterIpv4",
+            "PassthroughCluster",
+            "adservice",
+            "cartservice",
+            "checkoutservice",
+            "currencyservice",
+            "emailservice",
+            "frontend",
+            "frontend-external",
+            "paymentservice",
+            "productcatalogservice",
+            "recommendationservice",
+            "redis",
+            "shippingservice"
+          ],
+          "metric_name_counts": {
+            "cpu": 11,
+            "diskio": 6,
+            "error": 2,
+            "latency-50": 10,
+            "latency-90": 10,
+            "mem": 11,
+            "socket": 11,
+            "workload": 13
+          },
+          "sample_metric_columns": [
+            "adservice_cpu",
+            "cartservice_cpu",
+            "checkoutservice_cpu",
+            "currencyservice_cpu",
+            "emailservice_cpu",
+            "frontend_cpu",
+            "paymentservice_cpu",
+            "productcatalogservice_cpu",
+            "recommendationservice_cpu",
+            "redis_cpu",
+            "shippingservice_cpu",
+            "adservice_mem",
+            "cartservice_mem",
+            "checkoutservice_mem",
+            "currencyservice_mem"
+          ],
+          "total_null_cells": 1974,
+          "total_metric_cells": 68820
+        },
+        "logs.parquet": {
+          "rows": 110067,
+          "columns_count": 3,
+          "schema": [
+            {
+              "name": "timestamp",
+              "type": "int64"
+            },
+            {
+              "name": "container_name",
+              "type": "large_string"
+            },
+            {
+              "name": "message",
+              "type": "large_string"
+            }
+          ],
+          "schema_truncated": false,
+          "null_counts_top": {},
+          "exact_duplicate_rows": 73454,
+          "timestamp_dtype": "Int64",
+          "time_min_raw": "1708474641",
+          "time_max_raw": "1708475533",
+          "container_name_counts": {
+            "frontend": 39742,
+            "currencyservice": 34325,
+            "cartservice": 11405,
+            "recommendationservice": 8333,
+            "shippingservice": 6938,
+            "adservice": 6518,
+            "checkoutservice": 1394,
+            "paymentservice": 928,
+            "emailservice": 464,
+            "redis": 20
+          },
+          "sample_rows": [
+            {
+              "timestamp": 1708474641,
+              "container_name": "cartservice",
+              "message": "GetCartAsync called with userId=8a217b1d-507e-4916-83b0-4e8c4c55c098"
+            },
+            {
+              "timestamp": 1708474641,
+              "container_name": "cartservice",
+              "message": "GetCartAsync called with userId=de3564be-ad8e-4452-8bd0-f2dd592f5d48"
+            },
+            {
+              "timestamp": 1708474641,
+              "container_name": "currencyservice",
+              "message": "conversion request successful"
+            }
+          ]
+        },
+        "traces.parquet": {
+          "rows": 199960,
+          "columns_count": 11,
+          "schema": [
+            {
+              "name": "time",
+              "type": "large_string"
+            },
+            {
+              "name": "traceID",
+              "type": "large_string"
+            },
+            {
+              "name": "spanID",
+              "type": "large_string"
+            },
+            {
+              "name": "serviceName",
+              "type": "large_string"
+            },
+            {
+              "name": "methodName",
+              "type": "large_string"
+            },
+            {
+              "name": "operationName",
+              "type": "large_string"
+            },
+            {
+              "name": "parentSpanID",
+              "type": "large_string"
+            },
+            {
+              "name": "startTimeMillis",
+              "type": "int64"
+            },
+            {
+              "name": "startTime",
+              "type": "int64"
+            },
+            {
+              "name": "duration",
+              "type": "int64"
+            },
+            {
+              "name": "statusCode",
+              "type": "int64"
+            }
+          ],
+          "schema_truncated": false,
+          "null_counts_top": {
+            "parentSpanID": 12189,
+            "methodName": 9381,
+            "statusCode": 9381
+          },
+          "exact_duplicate_rows": 0,
+          "time_dtype": "string",
+          "time_min_raw": "00:17",
+          "time_max_raw": "00:29",
+          "time_samples": [
+            "00:17",
+            "00:17",
+            "00:17"
+          ],
+          "startTimeMillis_dtype": "Int64",
+          "startTimeMillis_min_raw": "1708474641000",
+          "startTimeMillis_max_raw": "1708475399561",
+          "startTimeMillis_samples": [
+            "1708474641000",
+            "1708474641002",
+            "1708474641002"
+          ],
+          "startTime_dtype": "Int64",
+          "startTime_min_raw": "1708474641000683",
+          "startTime_max_raw": "1708475399561999",
+          "startTime_samples": [
+            "1708474641000683",
+            "1708474641002263",
+            "1708474641002156"
+          ],
+          "serviceName_counts": {
+            "frontendservice": 101662,
+            "productcatalogservice": 50939,
+            "currencyservice": 27575,
+            "recommendationservice": 13656,
+            "checkoutservice": 4963,
+            "emailservice": 652,
+            "paymentservice": 513
+          },
+          "statusCode_counts": {
+            "0": 190579,
+            "<NA>": 9381
+          },
+          "null_or_empty_parentSpanID": 12189,
+          "unique_trace_ids": 12257,
+          "unique_span_ids": 199960,
+          "duplicate_span_ids": 0,
+          "sample_rows": [
+            {
+              "time": "00:17",
+              "traceID": "bc179dcd90203bdcf5c9114ec38375cf",
+              "spanID": "6337b23f7631c24f",
+              "serviceName": "productcatalogservice",
+              "methodName": "ListProducts",
+              "operationName": "hipstershop.ProductCatalogService/ListProducts",
+              "parentSpanID": "a2320e474d13a0f2",
+              "startTimeMillis": 1708474641000,
+              "startTime": 1708474641000683,
+              "duration": 14,
+              "statusCode": 0
+            },
+            {
+              "time": "00:17",
+              "traceID": "f4ee3b31693a5fb947962ed737bd6034",
+              "spanID": "b8cb112fb37cc5f6",
+              "serviceName": "frontendservice",
+              "methodName": "GetCart",
+              "operationName": "hipstershop.CartService/GetCart",
+              "parentSpanID": "79d6b3f96bb86196",
+              "startTimeMillis": 1708474641002,
+              "startTime": 1708474641002263,
+              "duration": 5720,
+              "statusCode": 0
+            },
+            {
+              "time": "00:17",
+              "traceID": "bc179dcd90203bdcf5c9114ec38375cf",
+              "spanID": "097ce40a10751a36",
+              "serviceName": "frontendservice",
+              "methodName": "GetCart",
+              "operationName": "hipstershop.CartService/GetCart",
+              "parentSpanID": "80cc50f7a449c12d",
+              "startTimeMillis": 1708474641002,
+              "startTime": 1708474641002156,
+              "duration": 5888,
+              "statusCode": 0
+            }
+          ]
+        }
+      }
+    },
+    "tt": {
+      "case_id": "re2tt_ts-order-service_socket_2",
+      "total_size_human": "4.90 MB",
+      "files": {
+        "inject_time.txt": {
+          "raw_value": "1706062900",
+          "parsed_utc": "2024-01-24 02:21:40+00:00"
+        },
+        "metrics.parquet": {
+          "rows": 1441,
+          "columns_count": 341,
+          "schema": [
+            {
+              "name": "time",
+              "type": "int64"
+            },
+            {
+              "name": "ts-admin-basic-info-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-admin-order-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-admin-route-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-admin-travel-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-admin-user-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-assurance-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-assurance-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-auth-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-auth-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-avatar-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-basic-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-cancel-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-config-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-config-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-consign-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-consign-price-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-consign-price-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-consign-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-contacts-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-contacts-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-execute-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-food-map-mongo_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-food-map-service_cpu",
+              "type": "double"
+            },
+            {
+              "name": "ts-food-mongo_cpu",
+              "type": "double"
+            }
+          ],
+          "schema_truncated": true,
+          "null_counts_top": {
+            "ts-payment-service_latency-50": 1441,
+            "ts-payment-service_latency-90": 1441,
+            "ts-order-other-service_latency-50": 26,
+            "ts-order-other-service_latency-90": 26,
+            "ts-price-service_cpu": 4,
+            "ts-price-service_diskio": 4,
+            "ts-admin-user-service_cpu": 3,
+            "ts-admin-user-service_diskio": 3,
+            "ts-admin-basic-info-service_diskio": 2,
+            "ts-preserve-other-mongo_cpu": 2
+          },
+          "exact_duplicate_rows": 0,
+          "time_dtype": "int64",
+          "time_min_raw": "1706062180",
+          "time_max_raw": "1706063620",
+          "service_prefixes": [
+            "ts-admin-basic-info-service",
+            "ts-admin-order-service",
+            "ts-admin-route-service",
+            "ts-admin-travel-service",
+            "ts-admin-user-service",
+            "ts-assurance-mongo",
+            "ts-assurance-service",
+            "ts-auth-mongo",
+            "ts-auth-service",
+            "ts-avatar-service",
+            "ts-basic-service",
+            "ts-cancel-service",
+            "ts-config-mongo",
+            "ts-config-service",
+            "ts-consign-mongo",
+            "ts-consign-price-mongo",
+            "ts-consign-price-service",
+            "ts-consign-service",
+            "ts-contacts-mongo",
+            "ts-contacts-service",
+            "ts-execute-service",
+            "ts-food-map-mongo",
+            "ts-food-map-service",
+            "ts-food-mongo",
+            "ts-food-mysql",
+            "ts-food-service",
+            "ts-inside-payment-mongo",
+            "ts-inside-payment-service",
+            "ts-news-service",
+            "ts-notification-mongo",
+            "ts-notification-service",
+            "ts-order-mongo",
+            "ts-order-other-mongo",
+            "ts-order-other-service",
+            "ts-order-service",
+            "ts-payment-mongo",
+            "ts-payment-service",
+            "ts-preserve-mongo",
+            "ts-preserve-other-mongo",
+            "ts-preserve-other-service",
+            "ts-preserve-service",
+            "ts-price-mongo",
+            "ts-price-service",
+            "ts-rebook-service",
+            "ts-route-mongo",
+            "ts-route-plan-service",
+            "ts-route-service",
+            "ts-seat-service",
+            "ts-security-mongo",
+            "ts-security-service",
+            "ts-station-mongo",
+            "ts-station-service",
+            "ts-ticket-office-mongo",
+            "ts-ticket-office-service",
+            "ts-ticketinfo-service",
+            "ts-train-mongo",
+            "ts-train-service",
+            "ts-travel-mongo",
+            "ts-travel-plan-service",
+            "ts-travel-service",
+            "ts-travel2-mongo",
+            "ts-travel2-service",
+            "ts-ui-dashboard",
+            "ts-user-mongo",
+            "ts-user-service",
+            "ts-verification-code-service",
+            "ts-voucher-mysql",
+            "ts-voucher-service"
+          ],
+          "metric_name_counts": {
+            "cpu": 68,
+            "diskio": 67,
+            "error": 3,
+            "latency-50": 22,
+            "latency-90": 22,
+            "mem": 68,
+            "socket": 68,
+            "workload": 22
+          },
+          "sample_metric_columns": [
+            "ts-admin-basic-info-service_cpu",
+            "ts-admin-order-service_cpu",
+            "ts-admin-route-service_cpu",
+            "ts-admin-travel-service_cpu",
+            "ts-admin-user-service_cpu",
+            "ts-assurance-mongo_cpu",
+            "ts-assurance-service_cpu",
+            "ts-auth-mongo_cpu",
+            "ts-auth-service_cpu",
+            "ts-avatar-service_cpu",
+            "ts-basic-service_cpu",
+            "ts-cancel-service_cpu",
+            "ts-config-mongo_cpu",
+            "ts-config-service_cpu",
+            "ts-consign-mongo_cpu"
+          ],
+          "total_null_cells": 2956,
+          "total_metric_cells": 489940
+        },
+        "logs.parquet": {
+          "rows": 57769,
+          "columns_count": 3,
+          "schema": [
+            {
+              "name": "timestamp",
+              "type": "int64"
+            },
+            {
+              "name": "container_name",
+              "type": "large_string"
+            },
+            {
+              "name": "message",
+              "type": "large_string"
+            }
+          ],
+          "schema_truncated": false,
+          "null_counts_top": {},
+          "exact_duplicate_rows": 1000,
+          "timestamp_dtype": "Int64",
+          "time_min_raw": "1706062180",
+          "time_max_raw": "1706063619",
+          "container_name_counts": {
+            "ts-travel2-service": 11998,
+            "ts-travel-service": 11126,
+            "ts-auth-service": 8492,
+            "ts-route-service": 8073,
+            "ts-ui-dashboard": 6494,
+            "ts-basic-service": 4954,
+            "ts-food-service": 1287,
+            "ts-consign-service": 1106,
+            "ts-order-service": 906,
+            "ts-admin-travel-service": 678,
+            "ts-admin-basic-info-service": 677,
+            "ts-order-other-service": 501,
+            "ts-food-map-service": 429,
+            "ts-inside-payment-service": 310,
+            "ts-assurance-service": 161,
+            "ts-consign-price-mongo": 25,
+            "ts-preserve-other-mongo": 24,
+            "ts-order-other-mongo": 24,
+            "ts-config-mongo": 24,
+            "ts-preserve-mongo": 24,
+            "ts-auth-mongo": 24,
+            "ts-user-mongo": 24,
+            "ts-contacts-mongo": 24,
+            "ts-notification-mongo": 24,
+            "ts-station-mongo": 24,
+            "ts-order-mongo": 24,
+            "ts-route-mongo": 24,
+            "ts-payment-mongo": 24,
+            "ts-consign-mongo": 24,
+            "ts-train-mongo": 24,
+            "ts-price-mongo": 24,
+            "ts-travel2-mongo": 24,
+            "ts-inside-payment-mongo": 24,
+            "ts-ticket-office-mongo": 24,
+            "ts-travel-mongo": 24,
+            "ts-security-mongo": 24,
+            "ts-assurance-mongo": 24,
+            "ts-food-map-mongo": 24,
+            "ts-food-mongo": 24
+          },
+          "sample_rows": [
+            {
+              "timestamp": 1706062180,
+              "container_name": "ts-route-service",
+              "message": "2024-01-24 02:09:39.999  INFO 1 --- [io-11178-exec-7] route.controller.RouteController         : Route id: 92708982-77af-4318-be25-57ccb0ff69ad"
+            },
+            {
+              "timestamp": 1706062180,
+              "container_name": "ts-travel-service",
+              "message": "2024-01-24 02:09:40.009  INFO 1 --- [io-12346-exec-6] travel.service.TravelServiceImpl         : Routes Response is : Response(status=1, msg=Success, data={id=92708982-77af-4318-be25-57ccb0ff69ad, stations=[nanjing, zhenjiang, wuxi, suzhou, shanghai], distances=[0, 100, 150, 200, 250], startStationId=nanjing, terminalStationId=shanghai})"
+            },
+            {
+              "timestamp": 1706062180,
+              "container_name": "ts-travel-service",
+              "message": "2024-01-24 02:09:40.009  INFO 1 --- [io-12346-exec-6] travel.service.TravelServiceImpl         : Route is: Route{id='92708982-77af-4318-be25-57ccb0ff69ad', stations=[nanjing, zhenjiang, wuxi, suzhou, shanghai], distances=[0, 100, 150, 200, 250], startStationId='nanjing', terminalStationId='shanghai'}"
+            }
+          ]
+        },
+        "traces.parquet": {
+          "rows": 123607,
+          "columns_count": 11,
+          "schema": [
+            {
+              "name": "time",
+              "type": "large_string"
+            },
+            {
+              "name": "traceID",
+              "type": "large_string"
+            },
+            {
+              "name": "spanID",
+              "type": "large_string"
+            },
+            {
+              "name": "serviceName",
+              "type": "large_string"
+            },
+            {
+              "name": "methodName",
+              "type": "large_string"
+            },
+            {
+              "name": "operationName",
+              "type": "large_string"
+            },
+            {
+              "name": "parentSpanID",
+              "type": "large_string"
+            },
+            {
+              "name": "startTimeMillis",
+              "type": "int64"
+            },
+            {
+              "name": "startTime",
+              "type": "int64"
+            },
+            {
+              "name": "duration",
+              "type": "int64"
+            },
+            {
+              "name": "statusCode",
+              "type": "int64"
+            }
+          ],
+          "schema_truncated": false,
+          "null_counts_top": {
+            "methodName": 123607,
+            "statusCode": 123607,
+            "parentSpanID": 6493
+          },
+          "exact_duplicate_rows": 0,
+          "time_dtype": "string",
+          "time_min_raw": "02:09",
+          "time_max_raw": "02:33",
+          "time_samples": [
+            "02:09",
+            "02:09",
+            "02:09"
+          ],
+          "startTimeMillis_dtype": "Int64",
+          "startTimeMillis_min_raw": "1706062180008",
+          "startTimeMillis_max_raw": "1706063619288",
+          "startTimeMillis_samples": [
+            "1706062180008",
+            "1706062180011",
+            "1706062180012"
+          ],
+          "startTime_dtype": "Int64",
+          "startTime_min_raw": "1706062180008785",
+          "startTime_max_raw": "1706063619288417",
+          "startTime_samples": [
+            "1706062180008785",
+            "1706062180011000",
+            "1706062180012378"
+          ],
+          "serviceName_counts": {
+            "ts-route-service": 24216,
+            "ts-station-service": 20609,
+            "ts-travel2-service": 16672,
+            "ts-train-service": 11300,
+            "ts-auth-service": 10615,
+            "ts-ticketinfo-service": 9908,
+            "ts-basic-service": 9908,
+            "ts-travel-service": 8688,
+            "ts-food-service": 2574,
+            "ts-food-map-service": 2574,
+            "ts-order-service": 1110,
+            "ts-consign-service": 948,
+            "ts-admin-basic-info-service": 902,
+            "ts-admin-travel-service": 678,
+            "ts-price-service": 678,
+            "ts-config-service": 675,
+            "ts-order-other-service": 607,
+            "ts-consign-price-service": 474,
+            "ts-inside-payment-service": 310,
+            "ts-assurance-service": 161
+          },
+          "statusCode_counts": {
+            "<NA>": 123607
+          },
+          "null_or_empty_parentSpanID": 6493,
+          "unique_trace_ids": 6494,
+          "unique_span_ids": 123607,
+          "duplicate_span_ids": 0,
+          "sample_rows": [
+            {
+              "time": "02:09",
+              "traceID": "dda6ca8124f04afbb92af8252d84e3c5",
+              "spanID": "51765e721248dc67",
+              "serviceName": "ts-travel-service",
+              "methodName": null,
+              "operationName": "GET",
+              "parentSpanID": "71d6a7d19be205b4",
+              "startTimeMillis": 1706062180008,
+              "startTime": 1706062180008785,
+              "duration": 5295,
+              "statusCode": null
+            },
+            {
+              "time": "02:09",
+              "traceID": "dda6ca8124f04afbb92af8252d84e3c5",
+              "spanID": "c455e3ad33320d0e",
+              "serviceName": "ts-route-service",
+              "methodName": null,
+              "operationName": "GET /api/v1/routeservice/routes/{routeId}",
+              "parentSpanID": "51765e721248dc67",
+              "startTimeMillis": 1706062180011,
+              "startTime": 1706062180011000,
+              "duration": 3042,
+              "statusCode": null
+            },
+            {
+              "time": "02:09",
+              "traceID": "dda6ca8124f04afbb92af8252d84e3c5",
+              "spanID": "9cd0207190fcb6df",
+              "serviceName": "ts-route-service",
+              "methodName": null,
+              "operationName": "find ts.routes",
+              "parentSpanID": "ce934aadc039acd2",
+              "startTimeMillis": 1706062180012,
+              "startTime": 1706062180012378,
+              "duration": 969,
+              "statusCode": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "local_disk_space": {
+    "path": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering",
+    "total_bytes": 484545204224,
+    "used_bytes": 388243734528,
+    "free_bytes": 96301469696,
+    "total_human": "451.27 GB",
+    "used_human": "361.58 GB",
+    "free_human": "89.69 GB"
+  },
+  "metadata_files": {
+    "readme_path": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\reports\\rcaeval_metadata\\README.md",
+    "cases_parquet_path": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\reports\\rcaeval_metadata\\cases.parquet"
+  }
+}

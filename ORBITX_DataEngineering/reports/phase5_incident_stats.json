@@ -1,0 +1,51 @@
+{
+  "generated_at_utc": "2026-12-30T17:00:36.259493+00:00",
+  "elapsed_seconds": 2.36,
+  "validation": {
+    "valid": true,
+    "total_incidents": 270,
+    "unique_incident_ids": 270,
+    "unique_case_ids": 270,
+    "incidents_with_derived_symptoms": 270,
+    "missing_root_cause_count": 0,
+    "missing_fault_type_count": 0,
+    "missing_remediation_count": 270,
+    "missing_deployment_events_count": 270,
+    "errors_count": 0,
+    "errors": []
+  },
+  "json_size_bytes": 1958810,
+  "parquet_size_bytes": 157966,
+  "by_benchmark": {
+    "RE2-OB": 90,
+    "RE2-SS": 90,
+    "RE2-TT": 90
+  },
+  "by_fault": {
+    "cpu": 45,
+    "delay": 45,
+    "disk": 45,
+    "loss": 45,
+    "mem": 45,
+    "socket": 45
+  },
+  "by_root_cause_service": {
+    "carts": 18,
+    "catalogue": 18,
+    "checkoutservice": 18,
+    "currencyservice": 18,
+    "emailservice": 18,
+    "orders": 18,
+    "payment": 18,
+    "productcatalogservice": 18,
+    "recommendationservice": 18,
+    "ts-auth-service": 18,
+    "ts-order-service": 18,
+    "ts-route-service": 18,
+    "ts-train-service": 18,
+    "ts-travel-service": 18,
+    "user": 18
+  },
+  "avg_symptoms_per_incident": 5.15,
+  "zero_symptom_incidents": 0
+}

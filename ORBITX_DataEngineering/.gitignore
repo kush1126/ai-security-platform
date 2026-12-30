@@ -1,0 +1,37 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.cache/
+*.tmp
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Bulk raw and processed telemetry datasets (~6.62 GB total)
+# Kept locally and reproducible via ingestion/collect_rcaeval_re2.py and preprocessing/run_preprocessing.py.
+# Share full datasets via Git LFS, Hugging Face, OneDrive/Google Drive, or object storage.
+# Compact manifests, indices, incidents, dependency graph, root-cause splits, quarantine audit,
+# and lightweight data/samples/ (17.67 MB) ARE intentionally tracked in Git.
+data/raw/rcaeval/
+data/processed/logs/
+data/processed/metrics/wide/
+data/processed/metrics/long/
+data/processed/traces/
+data/correlated/service_windows/
+data/correlated/case_summaries/
+data/final/normal_operations/
+data/final/anomalies/
+reports/rcaeval_sample/

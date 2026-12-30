@@ -1,0 +1,157 @@
+{
+  "generated_at_utc": "2026-12-30T17:01:17.348758+00:00",
+  "overall_valid": true,
+  "integrity": {
+    "valid": true,
+    "errors": [],
+    "raw_case_dirs": 270,
+    "expected_cases": 270,
+    "processed_logs": {
+      "file_count": 269,
+      "total_rows": 43492179,
+      "total_bytes": 578029025,
+      "unreadable_count": 0,
+      "unreadable_files": [],
+      "unique_schema_count": 1
+    },
+    "processed_metrics_wide": {
+      "file_count": 270,
+      "total_rows": 388122,
+      "total_bytes": 119004963,
+      "unreadable_count": 0,
+      "unreadable_files": [],
+      "unique_schema_count": 130
+    },
+    "processed_metrics_long": {
+      "file_count": 270,
+      "total_rows": 66345101,
+      "total_bytes": 204294241,
+      "unreadable_count": 0,
+      "unreadable_files": [],
+      "unique_schema_count": 2
+    },
+    "processed_traces": {
+      "file_count": 180,
+      "total_rows": 101806139,
+      "total_bytes": 2900257796,
+      "unreadable_count": 0,
+      "unreadable_files": [],
+      "unique_schema_count": 1
+    },
+    "correlated_windows": {
+      "file_count": 270,
+      "total_rows": 12321948,
+      "total_bytes": 164760981,
+      "unreadable_count": 0,
+      "unreadable_files": [],
+      "unique_schema_count": 4
+    },
+    "incident_validation": {
+      "valid": true,
+      "total_incidents": 270,
+      "unique_incident_ids": 270,
+      "unique_case_ids": 270,
+      "incidents_with_derived_symptoms": 270,
+      "missing_root_cause_count": 0,
+      "missing_fault_type_count": 0,
+      "missing_remediation_count": 270,
+      "missing_deployment_events_count": 270,
+      "errors_count": 0,
+      "errors": []
+    },
+    "broken_incident_telemetry_refs": 0,
+    "duplicate_incident_ids": 0,
+    "invalid_incident_timestamps": 0,
+    "dependency_graph_validation": {
+      "valid": true,
+      "node_count": 34,
+      "edge_count": 64,
+      "inferred_edge_count": 0,
+      "zero_observation_edges": 0,
+      "by_system": {
+        "ob": {
+          "nodes": 7,
+          "edges": 9,
+          "connected_components": 1,
+          "isolated_nodes": 0,
+          "simple_cycles_count": 0
+        },
+        "tt": {
+          "nodes": 27,
+          "edges": 55,
+          "connected_components": 3,
+          "isolated_nodes": 1,
+          "simple_cycles_count": 2
+        }
+      },
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "leakage": {
+    "valid": true,
+    "assignment_overlaps": {
+      "train_val": [],
+      "train_test": [],
+      "val_test": []
+    },
+    "dataset_checks": {
+      "normal_operations": {
+        "cases_per_split": {
+          "train": 186,
+          "val": 42,
+          "test": 42
+        },
+        "case_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "incident_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "timestamp_mismatch_count": 0
+      },
+      "anomalies": {
+        "cases_per_split": {
+          "train": 186,
+          "val": 42,
+          "test": 42
+        },
+        "case_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "incident_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "timestamp_mismatch_count": 0
+      },
+      "root_causes": {
+        "cases_per_split": {
+          "train": 186,
+          "val": 42,
+          "test": 42
+        },
+        "case_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "incident_overlaps": {
+          "train_val": 0,
+          "train_test": 0,
+          "val_test": 0
+        },
+        "timestamp_mismatch_count": 0
+      }
+    },
+    "normal_anomaly_time_overlap_cases": 0,
+    "errors": []
+  }
+}

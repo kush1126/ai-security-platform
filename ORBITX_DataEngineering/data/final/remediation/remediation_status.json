@@ -1,0 +1,19 @@
+{
+  "category": "remediation",
+  "available_records": 0,
+  "status": "unavailable_in_source_dataset",
+  "source_checked": "phamquiluan/RCAEval (RE2 benchmark, 270 cases)",
+  "required_future_schema": [
+    "incident_id",
+    "root_cause",
+    "recovery_action",
+    "recovery_result",
+    "verification_evidence",
+    "source_reference",
+    "reviewed_by",
+    "approved_for_training"
+  ],
+  "note": "No fictional or synthetic remediation records were generated. New verified recovery records can be ingested via continuous_ingestion/ingest_incident.py.",
+  "adversarial_examples_available": 0,
+  "adversarial_note": "No adversarial telemetry examples exist in RCAEval; none were fabricated."
+}
