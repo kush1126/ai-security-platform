@@ -6,9 +6,9 @@ The AI/ML module of the AI Security Platform. It will detect phishing URLs from 
 
 ## Status
 
-Phase 2 (dataset validation, leakage/shortcut audit, offline domain-aware split, and EDA) complete. No model has been trained yet and no model performance has been measured.
+Phase 3 (baseline models: Logistic Regression, Random Forest, XGBoost across `full`, `stripped`, and `host_only` feature modes) complete. PyTorch neural network is next (Phase 4).
 
-See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md), [docs/DATASET.md](docs/DATASET.md), and [docs/FEATURE_ENGINEERING.md](docs/FEATURE_ENGINEERING.md).
+See [docs/AI_MODULE_SCOPE.md](docs/AI_MODULE_SCOPE.md), [docs/DATASET.md](docs/DATASET.md), [docs/FEATURE_ENGINEERING.md](docs/FEATURE_ENGINEERING.md), and [docs/BASELINES.md](docs/BASELINES.md).
 
 ## Setup (Windows PowerShell)
 
