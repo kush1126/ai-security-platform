@@ -236,6 +236,42 @@ def create_app(platform: OrbitXPlatform | None = None, start_background: bool = 
     async def performance(_req: Request) -> JSONResponse:
         return JSONResponse(svc.get_performance_metrics())
 
+    async def verification_status(_req: Request) -> JSONResponse:
+        return JSONResponse(svc.get_system_verification())
+
+    async def verification_health_check(_req: Request) -> JSONResponse:
+        return JSONResponse(svc.run_system_health_check())
+
+    async def verification_reports(_req: Request) -> JSONResponse:
+        return JSONResponse({"reports": list(reversed(list(svc.verification_reports)))})
+
+    async def verification_run_all(req: Request) -> JSONResponse:
+        body = {}
+        try:
+            body = await req.json()
+        except Exception:
+            pass
+        execute_recovery = bool(body.get("execute_recovery", True))
+        scenarios = [
+            "normal_operation",
+            "payment_unavailable",
+            "high_latency",
+            "database_connection_failure",
+            "elevated_error_rate",
+            "health_check_failure",
+        ]
+        prev_cooldown = svc.settings.recovery.cooldown_seconds
+        results: list[dict[str, Any]] = []
+        try:
+            # Allow sequential isolated verification scenarios without waiting on cooldown
+            svc.settings.recovery.cooldown_seconds = 0.0
+            for scn in scenarios:
+                results.append(await svc.run_scenario(scn, execute_recovery=execute_recovery, inject_defects=True))
+        finally:
+            svc.settings.recovery.cooldown_seconds = prev_cooldown
+        passed_n = sum(1 for r in results if r["status"] == "PASSED")
+        return JSONResponse({"ok": True, "passed": passed_n, "total": len(results), "reports": results})
+
     async def ws_endpoint(ws: WebSocket) -> None:
         await ws_manager.connect(ws)
         try:
@@ -268,6 +304,10 @@ def create_app(platform: OrbitXPlatform | None = None, start_background: bool = 
         Route("/api/settings", get_settings, methods=["GET"]),
         Route("/api/settings", put_settings, methods=["PUT"]),
         Route("/api/performance", performance),
+        Route("/api/verification/status", verification_status),
+        Route("/api/verification/health-check", verification_health_check, methods=["POST"]),
+        Route("/api/verification/reports", verification_reports),
+        Route("/api/verification/run-all", verification_run_all, methods=["POST"]),
         WebSocketRoute("/ws", ws_endpoint),
         Mount("/static", StaticFiles(directory=str(DASHBOARD_DIR)), name="static"),
     ]

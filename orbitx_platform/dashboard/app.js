@@ -5,6 +5,7 @@
     page: "overview",
     overview: null,
     selectedIncidentId: null,
+    selectedReportId: null,
     selectedArchNodeId: "microservices",
     telemetryTab: "logs",
     telemetryServiceFilter: "",
@@ -19,12 +20,15 @@
     incidents: "Incidents",
     telemetry: "Telemetry & Analytics",
     recovery: "Recovery Management",
+    verification: "System Verification",
     settings: "Settings",
   };
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtMs = (v) => (v === null || v === undefined ? "—" : `${Number(v).toFixed(2)} ms`);
-  const fmtPct = (v) => (v === null || v === undefined ? "—" : `${Number(v).toFixed(1)}%`);
+  const fmtMs = (v) => (v === null || v === undefined ? "N/A" : `${Number(v).toFixed(3)} ms`);
+  const fmtPct = (v) => (v === null || v === undefined ? "N/A" : `${Number(v).toFixed(1)}%`);
+  const fmtRate = (v) => (v === null || v === undefined ? "N/A" : `${(Number(v) * 100).toFixed(1)}%`);
+  const fmtNum = (v, suffix = "") => (v === null || v === undefined ? "N/A" : `${v}${suffix}`);
   const fmtTime = (iso) => (iso ? String(iso).replace("T", " ").slice(0, 19) + "Z" : "—");
 
   function showToast(msg, duration = 4000) {
@@ -104,8 +108,9 @@
           <strong>${esc(s.display_name)}</strong>
           ${statusPill(s.status)}
         </div>
-        <div class="muted mt-8 mono">lat=${s.avg_latency_ms}ms | err=${(s.error_rate * 100).toFixed(1)}% | cpu=${s.cpu_usage}%</div>
+        <div class="muted mt-8 mono">lat=${fmtMs(s.avg_latency_ms)} | err=${fmtRate(s.error_rate)} | cpu=${fmtNum(s.cpu_usage, "%")}</div>
       </div>`).join("");
+    const pt = ov.process_telemetry || {};
 
     document.getElementById("content").innerHTML = `
       <div class="banner">
@@ -129,8 +134,22 @@
 
       <div class="card">
         <div class="card-header">
+          <h2 class="card-title">Actual Runtime Process &amp; Host Resources (psutil)</h2>
+          <span class="badge badge-real">RUNTIME MEASUREMENT</span>
+        </div>
+        <div class="grid grid-4">
+          <div><div class="kpi-label">Process CPU</div><div class="mono mt-8">${fmtPct(pt.process_cpu_pct)}</div></div>
+          <div><div class="kpi-label">Process RAM (RSS)</div><div class="mono mt-8">${fmtNum(pt.process_memory_rss_mb, " MB")}</div></div>
+          <div><div class="kpi-label">Host CPU / RAM</div><div class="mono mt-8">${fmtPct(pt.host_cpu_pct)} / ${fmtPct(pt.host_memory_pct)}</div></div>
+          <div><div class="kpi-label">PID / Threads / Uptime</div><div class="mono mt-8">${fmtNum(pt.process_pid)} / ${fmtNum(pt.process_threads)} / ${fmtNum(pt.uptime_seconds, "s")}</div></div>
+        </div>
+        <div class="card-sub mt-8">Per-service OS container CPU/memory are honestly reported as <strong>N/A</strong> because all 6 services currently run in-process without separate containers.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h2 class="card-title">Live Service Health Summary</h2>
-          <span class="badge badge-synth">SYNTHETIC TRAFFIC</span>
+          <span class="badge badge-synth">SYNTHETIC TRAFFIC · MEASURED EXEC</span>
         </div>
         <div class="grid grid-3">${svcBadges}</div>
       </div>
@@ -266,10 +285,10 @@
           ${statusPill(s.status)}
         </div>
         <div class="grid grid-2" style="gap:8px;margin-bottom:10px">
-          <div><div class="kpi-label">Requests</div><div class="mono">${s.request_count}</div></div>
-          <div><div class="kpi-label">Error Rate</div><div class="mono">${(s.error_rate * 100).toFixed(1)}%</div></div>
-          <div><div class="kpi-label">Avg / P95 Latency</div><div class="mono">${s.avg_latency_ms} / ${s.p95_latency_ms} ms</div></div>
-          <div><div class="kpi-label">CPU / Mem</div><div class="mono">${s.cpu_usage}% / ${s.memory_usage}%</div></div>
+          <div><div class="kpi-label">Requests (Errors)</div><div class="mono">${s.request_count} (${s.error_count})</div></div>
+          <div><div class="kpi-label">Error Rate</div><div class="mono">${fmtRate(s.error_rate)}</div></div>
+          <div><div class="kpi-label">Avg / P95 Exec Latency</div><div class="mono">${fmtMs(s.avg_latency_ms)} / ${fmtMs(s.p95_latency_ms)}</div></div>
+          <div><div class="kpi-label">Container CPU / Mem</div><div class="mono">${fmtNum(s.cpu_usage, "%")} / ${fmtNum(s.memory_usage, "%")}</div></div>
         </div>
         <div class="card-sub"><strong>Dependencies:</strong> ${s.dependencies.length ? esc(s.dependencies.join(", ")) : "None (leaf)"}</div>
         <div class="card-sub mt-8"><strong>Replicas:</strong> ${s.replicas.map((r) => `<span class="mono" style="color:${r.healthy ? "#6ee7b7" : "#fca5a5"}">${esc(r.replica_id)}(${r.healthy ? "ok" : "down"}${r.receiving_traffic ? ",active" : ",standby"})</span>`).join(" ")}</div>
@@ -392,11 +411,10 @@
         t.logs.slice(0, 45).map((l) => `<tr><td class="mono">${fmtTime(l.timestamp_utc)}</td><td>${esc(l.service_name)}</td><td class="mono muted">${l.service_alias_applied ? esc(l.original_service_name) + " →" : "—"}</td><td>${sevPill(l.severity === "ERROR" ? "critical" : l.severity === "WARN" ? "warning" : "info")}</td><td>${esc(l.message)}</td><td class="mono">${esc((l.trace_id || "").slice(0, 12))}</td></tr>`).join("") +
         `</tbody></table></div>`;
     } else if (state.telemetryTab === "metrics") {
-      bodyHtml = `<div class="grid grid-2">
-        ${renderMetricSvg(t.metrics, "response_latency_ms", "Response Latency (ms)", "#38bdf8")}
-        ${renderMetricSvg(t.metrics, "error_rate", "Error Rate (0-1)", "#ef4444")}
-        ${renderMetricSvg(t.metrics, "cpu_usage", "CPU Usage (%)", "#f59e0b")}
-        ${renderMetricSvg(t.metrics, "memory_usage", "Memory Usage (%)", "#a855f7")}
+      bodyHtml = `<div class="banner-info" style="padding:8px 12px;border-radius:6px;margin-bottom:12px;font-size:12px">Response latency and error rate are measured directly from actual handled requests. Per-service container CPU/memory are <strong>N/A</strong> in single-process mode (view actual process &amp; host CPU/RAM on Main Dashboard or System Verification).</div>
+      <div class="grid grid-2">
+        ${renderMetricSvg(t.metrics, "response_latency_ms", "Measured Response Latency (ms)", "#38bdf8")}
+        ${renderMetricSvg(t.metrics, "error_rate", "Measured Error Rate (0-1)", "#ef4444")}
       </div>`;
     } else if (state.telemetryTab === "traces") {
       bodyHtml = t.traces.slice(0, 12).map((tr) => {
@@ -507,7 +525,166 @@
     });
   }
 
-  // ---- Page 7: Settings ----
+  // ---- Page 7: System Verification ----
+  async function renderVerification() {
+    const [ver, repData] = await Promise.all([
+      api("/api/verification/status"),
+      api("/api/verification/reports"),
+    ]);
+    const reports = repData.reports || [];
+    if (!state.selectedReportId && reports.length) state.selectedReportId = reports[0].test_id;
+    const selRep = reports.find((r) => r.test_id === state.selectedReportId) || reports[0];
+    const pt = ver.process_telemetry || {};
+
+    const catBadge = (cat) => {
+      if (cat === "runtime_measurement") return `<span class="badge badge-real">RUNTIME</span>`;
+      if (cat === "synthetic_test_traffic") return `<span class="badge badge-synth">SYNTHETIC</span>`;
+      if (cat === "mock_ai_prediction") return `<span class="badge badge-mock">MOCK</span>`;
+      return `<span class="badge badge-dryrun">${esc(cat)}</span>`;
+    };
+
+    const compRows = ver.components.map((c) => `
+      <tr>
+        <td><strong>${esc(c.name)}</strong></td>
+        <td>${catBadge(c.category)}</td>
+        <td>${c.status === "running" ? statusPill("healthy").replace("healthy", "Running") : statusPill("unhealthy").replace("unhealthy", "Not Running")}</td>
+        <td>${c.connected ? `<span class="check-pass">● Connected</span>` : `<span class="check-fail">● Disconnected</span>`}</td>
+        <td class="mono">${fmtTime(c.last_success)}</td>
+        <td class="mono ${c.last_error ? "check-fail" : "muted"}">${esc(c.last_error || "None")}</td>
+      </tr>`).join("");
+
+    const stageRows = ver.pipeline_stages.map((st) => `
+      <tr>
+        <td><strong>${esc(st.stage)}</strong><div class="card-sub">${esc(st.note)}</div></td>
+        <td class="mono">${st.received}</td>
+        <td class="mono">${st.processed}</td>
+        <td class="mono">${st.invalid}</td>
+        <td class="mono">${st.quarantined}</td>
+        <td class="mono">${st.duplicates}</td>
+        <td class="mono">${st.correlated}</td>
+        <td class="mono ${st.failures > 0 ? "check-fail" : ""}">${st.failures}</td>
+        <td class="mono">${fmtMs(st.latency_ms)}</td>
+      </tr>`).join("");
+
+    const repRows = reports.length
+      ? reports.map((r) => `
+        <tr style="cursor:pointer;${selRep && selRep.test_id === r.test_id ? "background:rgba(59,130,246,0.1)" : ""}" data-select-rep="${esc(r.test_id)}">
+          <td class="mono">${esc(r.test_id)}</td>
+          <td>${esc(r.scenario)}</td>
+          <td>${r.status === "PASSED" ? statusPill("recovered").replace("recovered", "PASSED") : statusPill("recovery_failed").replace("recovery failed", "FAILED")}</td>
+          <td>${esc(r.events_processed)} / ${esc(r.events_received)}</td>
+          <td>${esc(r.incidents_created)}</td>
+          <td class="mono">${fmtMs(r.detection_latency_ms)}</td>
+          <td class="mono">${fmtMs(r.recovery_duration_ms)}</td>
+          <td class="mono">${fmtTime(r.started_at)}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="8" class="muted">No verification reports yet. Click <strong>Run All 6 Verification Scenarios</strong> to test the full pipeline end-to-end.</td></tr>`;
+
+    const repDetail = selRep ? `
+      <div class="card">
+        <div class="card-header">
+          <div><h3 class="card-title">Report Detail: ${esc(selRep.test_id)} — ${esc(selRep.scenario)}</h3><div class="card-sub">Category: <span class="badge badge-dryrun">HISTORICAL TEST RESULT</span> · Traffic: <span class="badge badge-synth">SYNTHETIC</span> · Started ${fmtTime(selRep.started_at)}</div></div>
+          ${selRep.status === "PASSED" ? statusPill("recovered").replace("recovered", "PASSED") : statusPill("recovery_failed").replace("recovery failed", "FAILED")}
+        </div>
+        ${selRep.failure_reason ? `<div class="banner-warn mb-12" style="padding:8px 12px;border-radius:6px;margin-bottom:10px">Failure reason: ${esc(selRep.failure_reason)}</div>` : ""}
+        <div class="grid grid-4">
+          <div><div class="kpi-label">Telemetry Generated</div><div class="mono mt-8">spans=${selRep.telemetry_generated.spans} logs=${selRep.telemetry_generated.logs} met=${selRep.telemetry_generated.metrics}</div></div>
+          <div><div class="kpi-label">Events (Rx / Valid / Quar)</div><div class="mono mt-8">${selRep.events_received} / ${selRep.events_processed} / ${selRep.events_quarantined}</div></div>
+          <div><div class="kpi-label">Duplicates / Correlated</div><div class="mono mt-8">${selRep.duplicate_events} / ${selRep.correlated_events}</div></div>
+          <div><div class="kpi-label">Payment Duplicates</div><div class="mono mt-8 ${selRep.payment_duplicates_created === 0 ? "check-pass" : "check-fail"}">${selRep.payment_duplicates_created}</div></div>
+          <div><div class="kpi-label">Detection Result</div><div class="mono mt-8">${esc(selRep.incident_detection_result)} (${selRep.incidents_created})</div></div>
+          <div><div class="kpi-label">Recovery Action</div><div class="mono mt-8">${esc(selRep.recovery_action || "N/A")}</div></div>
+          <div><div class="kpi-label">Recovery Verification</div><div class="mono mt-8">${esc(selRep.recovery_verification_result)}</div></div>
+          <div><div class="kpi-label">Detection / Recovery Time</div><div class="mono mt-8">${fmtMs(selRep.detection_latency_ms)} / ${fmtMs(selRep.recovery_duration_ms)}</div></div>
+        </div>
+        ${selRep.rca_result ? `<div class="banner mt-12"><strong>${selRep.rca_result.is_mock ? "MOCK RCA ADAPTER" : "REMOTE AI RCA"}:</strong> ${esc(selRep.rca_result.suspected_root_cause)} (affected: <strong>${esc(selRep.rca_result.affected_service)}</strong>, model: <span class="mono">${esc(selRep.rca_result.model_name)}</span>)</div>` : ""}
+        <div class="card-sub mt-8"><strong>Initial Service State:</strong> <span class="mono">${esc(JSON.stringify(selRep.initial_service_state))}</span></div>
+      </div>` : "";
+
+    document.getElementById("content").innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">System Verification &amp; Health Matrix</h2><div class="card-sub">Live status checked at ${fmtTime(ver.checked_at)}. Clear separation of runtime metrics, synthetic traffic, mock AI, and saved test reports.</div></div>
+          <div class="flex-row">
+            <button class="btn btn-secondary" id="btn-health-check">Run System Health Check</button>
+            <button class="btn btn-primary" id="btn-run-all-ver">Run All 6 Verification Scenarios</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Category</th><th>State</th><th>Connection</th><th>Last Success</th><th>Last Error</th></tr></thead>
+            <tbody>${compRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Stage-by-Stage Telemetry Flow Verification</h2><span class="badge badge-real">RUNTIME COUNTERS</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pipeline Stage</th><th>Received</th><th>Processed</th><th>Invalid</th><th>Quarantined</th><th>Duplicates</th><th>Correlated / Linked</th><th>Failures</th><th>Avg Latency</th></tr></thead>
+            <tbody>${stageRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Data Category Separation &amp; Process Resources</h2><span class="badge badge-real">psutil RUNTIME</span></div>
+        <div class="grid grid-2">
+          <div>
+            <div><span class="badge badge-real">RUNTIME</span> ${esc(ver.data_categories.runtime_measurements)}</div>
+            <div class="mt-8"><span class="badge badge-synth">SYNTHETIC</span> ${esc(ver.data_categories.synthetic_test_traffic)}</div>
+            <div class="mt-8"><span class="badge badge-mock">MOCK</span> ${esc(ver.data_categories.mock_ai_predictions)}</div>
+            <div class="mt-8"><span class="badge badge-dryrun">HISTORICAL</span> ${esc(ver.data_categories.historical_test_results)}</div>
+          </div>
+          <div class="mono" style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:12px">
+            PID: ${fmtNum(pt.process_pid)} | Threads: ${fmtNum(pt.process_threads)} | Uptime: ${fmtNum(pt.uptime_seconds, "s")}<br/>
+            Process CPU: ${fmtPct(pt.process_cpu_pct)} | Process RSS: ${fmtNum(pt.process_memory_rss_mb, " MB")}<br/>
+            Host CPU: ${fmtPct(pt.host_cpu_pct)} | Host RAM: ${fmtNum(pt.host_memory_used_gb, " GB")} / ${fmtNum(pt.host_memory_total_gb, " GB")} (${fmtPct(pt.host_memory_pct)})<br/>
+            Per-service container CPU/RAM: N/A (single-process mode)
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">End-to-End Verification Reports (${reports.length})</h2><span class="badge badge-dryrun">HISTORICAL RESULTS</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Test ID</th><th>Scenario</th><th>Result</th><th>Events (Valid/Rx)</th><th>Incidents</th><th>Detection</th><th>Recovery</th><th>Started</th></tr></thead>
+            <tbody>${repRows}</tbody>
+          </table>
+        </div>
+      </div>
+      ${repDetail}
+    `;
+
+    document.getElementById("btn-health-check").onclick = async () => {
+      await api("/api/verification/health-check", { method: "POST" });
+      showToast("System health check completed across all 8 components.");
+      renderVerification();
+    };
+    document.getElementById("btn-run-all-ver").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = "Running 6 scenarios...";
+      try {
+        const res = await api("/api/verification/run-all", { method: "POST", body: JSON.stringify({ execute_recovery: true }) });
+        showToast(`Verification suite finished: ${res.passed}/${res.total} scenarios PASSED.`);
+        if (res.reports && res.reports.length) state.selectedReportId = res.reports[res.reports.length - 1].test_id;
+        renderVerification();
+      } catch (err) {
+        showToast(`Verification suite error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run All 6 Verification Scenarios";
+      }
+    };
+    document.querySelectorAll("[data-select-rep]").forEach((el) => {
+      el.onclick = () => { state.selectedReportId = el.dataset.selectRep; renderVerification(); };
+    });
+  }
+
+  // ---- Page 8: Settings ----
   async function renderSettings() {
     const s = await api("/api/settings");
     document.getElementById("content").innerHTML = `
@@ -589,6 +766,7 @@
       else if (state.page === "incidents") await renderIncidents();
       else if (state.page === "telemetry") await renderTelemetry();
       else if (state.page === "recovery") await renderRecovery();
+      else if (state.page === "verification") await renderVerification();
       else if (state.page === "settings") await renderSettings();
     } catch (err) {
       document.getElementById("content").innerHTML = `<div class="card" style="border-color:var(--err)">Failed to load view: ${esc(err.message)}</div>`;

@@ -238,10 +238,10 @@ class SelfHealingEngine:
         if action.dry_run:
             action.execution_status = "dry_run_simulated"
             action.verification_status = "skipped_dry_run"
-            action.execution_duration_ms = 0.25
+            action.execution_duration_ms = None
             action.post_health_ok = action.pre_health_ok
             incident.status = "dry_run_completed"
-            incident.timings.recovery_execution_ms = action.execution_duration_ms
+            incident.timings.recovery_execution_ms = None
             incident.timeline.append(IncidentTimelineEntry(
                 stage="dry_run_completed",
                 message=f"DRY-RUN: Would execute '{action.action_type}' on {action.service_name}. No service state modified.",

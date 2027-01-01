@@ -69,9 +69,13 @@ class MockHeuristicRCAAdapter:
 
         evidence: list[RCAEvidenceItem] = []
 
-        # Detect unexpected direct edges first
-        if payload.unexpected_edges:
-            edge = payload.unexpected_edges[-1]
+        # Detect unexpected direct edges first (only genuine canonical services)
+        real_unexpected = [
+            e for e in payload.unexpected_edges
+            if e.get("caller_service") in metrics and e.get("callee_service") in metrics
+        ]
+        if real_unexpected:
+            edge = real_unexpected[-1]
             caller = edge["caller_service"]
             callee = edge["callee_service"]
             evidence.append(RCAEvidenceItem(
@@ -106,10 +110,10 @@ class MockHeuristicRCAAdapter:
             score = 0.0
             if not m.get("health_check_ok", True):
                 score += 6.0
-            score += float(m.get("error_rate", 0.0)) * 8.0
-            if float(m.get("response_latency_ms", 0.0)) >= 200.0:
+            score += float(m.get("error_rate") or 0.0) * 8.0
+            if float(m.get("response_latency_ms") or 0.0) >= 150.0:
                 score += 3.0
-            if float(m.get("cpu_usage", 0.0)) >= 85.0:
+            if float(m.get("cpu_usage") or 0.0) >= 85.0:
                 score += 1.5
             # Slight preference for callee/dependency over caller when both show errors
             if svc in ("database", "payment", "auth", "user", "order"):
@@ -128,19 +132,19 @@ class MockHeuristicRCAAdapter:
                 summary=f"Health check probe failing on {root_svc}",
                 value=False,
             ))
-        if float(rm.get("error_rate", 0.0)) >= 0.08:
+        if (rm.get("error_rate") is not None) and float(rm["error_rate"]) >= 0.08:
             evidence.append(RCAEvidenceItem(
                 modality="metric",
                 service_name=root_svc,
-                summary=f"Elevated error rate observed: {rm.get('error_rate', 0.0) * 100:.1f}%",
-                value=rm.get("error_rate"),
+                summary=f"Elevated error rate observed: {float(rm['error_rate']) * 100:.1f}%",
+                value=rm["error_rate"],
             ))
-        if float(rm.get("response_latency_ms", 0.0)) >= 150.0:
+        if (rm.get("response_latency_ms") is not None) and float(rm["response_latency_ms"]) >= 150.0:
             evidence.append(RCAEvidenceItem(
                 modality="metric",
                 service_name=root_svc,
-                summary=f"High response latency observed: {rm.get('response_latency_ms', 0.0):.1f} ms",
-                value=rm.get("response_latency_ms"),
+                summary=f"High response latency observed: {float(rm['response_latency_ms']):.1f} ms",
+                value=rm["response_latency_ms"],
             ))
         for lg in payload.recent_error_logs[:3]:
             if lg.get("service_name") == root_svc:
@@ -181,8 +185,8 @@ class MockHeuristicRCAAdapter:
             ))
 
         # Determine mock suspected cause & recovery recommendation
-        err_rate = float(rm.get("error_rate", 0.0))
-        lat_ms = float(rm.get("response_latency_ms", 0.0))
+        err_rate = float(rm.get("error_rate") or 0.0)
+        lat_ms = float(rm.get("response_latency_ms") or 0.0)
         health_ok = bool(rm.get("health_check_ok", True))
         fault_hint = str(rm.get("active_fault") or payload.trigger_reason).lower()
 
@@ -190,6 +194,10 @@ class MockHeuristicRCAAdapter:
             cause = f"Simulated faulty deployment ({rm.get('active_version', 'bad-canary')}) causing elevated 5xx error rate on {root_svc}."
             action = "rollback_deployment_simulation"
             reason = f"High error rate ({err_rate * 100:.1f}%) correlates with canary version; rolling back to previous known-good release isolates the regression."
+        elif "high_latency" in fault_hint or (health_ok and lat_ms >= 150.0):
+            cause = f"Sustained latency saturation on {root_svc} ({lat_ms:.1f} ms) propagating to upstream callers."
+            action = "scale_service_within_limits"
+            reason = "Adding a replica within configured limits reduces request queuing latency."
         elif not health_ok and root_svc == "payment":
             cause = f"Primary {root_svc} service instance unavailable (health check failing, checkout requests returning 503)."
             action = "route_traffic_to_healthy_replica"
@@ -202,10 +210,6 @@ class MockHeuristicRCAAdapter:
             cause = f"Readiness/liveness health-check failure detected on {root_svc} instance."
             action = "restart_service_instance"
             reason = f"Controlled instance restart restores the failing {root_svc} health check without modifying cluster topology."
-        elif lat_ms >= 200.0:
-            cause = f"Sustained latency saturation on {root_svc} ({lat_ms:.1f} ms) propagating to upstream callers."
-            action = "scale_service_within_limits"
-            reason = "Adding a replica within configured limits reduces request queuing latency."
         else:
             cause = f"Elevated anomaly signals detected on {root_svc} (error_rate={err_rate * 100:.1f}%, latency={lat_ms:.1f} ms)."
             action = "restart_service_instance"

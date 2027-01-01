@@ -15,12 +15,15 @@ from __future__ import annotations
 
 import random
 import sys
+import time
 import uuid
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+import psutil
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DE_ROOT = REPO_ROOT / "ORBITX_DataEngineering"
@@ -47,7 +50,7 @@ DISPLAY_NAMES: dict[str, str] = {
 
 ALIAS_EXAMPLES: dict[str, str] = {
     "frontend": "Frontend-Service",
-    "auth": "auth-svc",
+    "auth": "Authentication-Service",
     "user": "UserService",
     "order": "order-service",
     "payment": "Payment-Service",
@@ -116,8 +119,8 @@ class MicroserviceState:
     window_requests: int = 0
     window_errors: int = 0
     window_latencies_ms: list[float] = field(default_factory=list)
-    cpu_usage: float = 20.0
-    memory_usage: float = 40.0
+    cpu_usage: float | None = None
+    memory_usage: float | None = None
     consecutive_health_failures: int = 0
     last_health_ok: bool = True
 
@@ -144,15 +147,39 @@ class MicroservicesCluster:
         self.duplicate_payments_prevented: int = 0
         self.payments_authorized: int = 0
 
+        self._process = psutil.Process()
+        self._process.cpu_percent(interval=None)  # prime counter
+        self._started_at = time.time()
+
         for svc in CANONICAL_SERVICES:
-            base = SERVICE_BASELINES[svc]
-            st = MicroserviceState(name=svc, cpu_usage=base["cpu"], memory_usage=base["memory"])
+            st = MicroserviceState(name=svc, cpu_usage=None, memory_usage=None)
             st.ensure_replicas()
             self.services[svc] = st
 
+    def get_runtime_process_metrics(self) -> dict[str, Any]:
+        """Return actual OS-level metrics for the running ORBIT-X Python process and host via psutil."""
+        try:
+            mem = self._process.memory_info()
+            vm = psutil.virtual_memory()
+            return {
+                "source": "psutil_runtime",
+                "process_pid": self._process.pid,
+                "process_cpu_pct": round(float(self._process.cpu_percent(interval=None)), 2),
+                "process_memory_rss_mb": round(mem.rss / (1024 * 1024), 2),
+                "process_threads": self._process.num_threads(),
+                "uptime_seconds": round(time.time() - self._started_at, 1),
+                "host_cpu_pct": round(float(psutil.cpu_percent(interval=None)), 2),
+                "host_memory_pct": round(float(vm.percent), 2),
+                "host_memory_used_gb": round((vm.total - vm.available) / (1024 ** 3), 2),
+                "host_memory_total_gb": round(vm.total / (1024 ** 3), 2),
+                "per_service_os_metrics_available": False,
+                "note": "Services run in-process without separate containers; OS CPU/memory is measured for the platform process and host, not fabricated per service.",
+            }
+        except Exception as exc:
+            return {"source": "psutil_runtime", "error": str(exc), "per_service_os_metrics_available": False}
+
     def reset_to_healthy(self) -> None:
         for st in self.services.values():
-            base = SERVICE_BASELINES[st.name]
             st.active_fault = None
             st.fault_started_at = None
             st.active_version = "v1.2.0"
@@ -163,8 +190,8 @@ class MicroservicesCluster:
             st.window_requests = 0
             st.window_errors = 0
             st.window_latencies_ms.clear()
-            st.cpu_usage = base["cpu"]
-            st.memory_usage = base["memory"]
+            st.cpu_usage = None
+            st.memory_usage = None
             for rep in st.replicas:
                 rep.healthy = True
                 rep.receiving_traffic = True
@@ -358,31 +385,23 @@ class MicroservicesCluster:
 
         for idx, (svc, op) in enumerate(chain):
             st = self.services[svc]
-            base = SERVICE_BASELINES[svc]
             fault = st.active_fault
             status = "OK"
             err_msg: str | None = None
-
-            latency = max(3.0, self._rng.gauss(base["latency_ms"], base["latency_ms"] * 0.16))
-            cpu = max(5.0, min(99.0, self._rng.gauss(base["cpu"], 3.5)))
-            mem = max(10.0, min(98.0, self._rng.gauss(base["memory"], 2.5)))
+            t_step_start = time.perf_counter_ns()
 
             if fault == "payment_unavailable" and svc == "payment":
                 status = "ERROR"
-                latency = self._rng.uniform(420.0, 680.0)
-                cpu = min(98.0, self._rng.gauss(86.0, 4.0))
                 err_msg = "HTTP 503 Service Unavailable: payment-service primary instance down"
                 upstream_failed = True
             elif fault == "elevated_error_rate" and svc == "payment":
                 if self._rng.random() < 0.72:
                     status = "ERROR"
-                    latency = self._rng.uniform(190.0, 340.0)
                     err_msg = f"HTTP 500 Internal Error in {svc} ({st.active_version}): payment gateway error"
                     upstream_failed = True
-                cpu = min(98.0, self._rng.gauss(68.0, 5.0))
             elif fault == "high_latency" and svc == "order":
-                latency = self._rng.uniform(410.0, 720.0)
-                cpu = min(98.0, self._rng.gauss(82.0, 4.5))
+                # Actual bounded wall-clock delay so perf_counter_ns() genuinely measures elevated latency.
+                time.sleep(0.18)
                 if self._rng.random() < 0.35:
                     status = "TIMEOUT"
                     err_msg = "Simulated timeout waiting for order processing thread pool"
@@ -390,27 +409,21 @@ class MicroservicesCluster:
                 upstream_slow = True
             elif fault == "database_connection_failure" and svc == "database":
                 status = "ERROR"
-                latency = self._rng.uniform(350.0, 600.0)
-                cpu = min(99.0, self._rng.gauss(93.0, 2.5))
-                mem = min(98.0, self._rng.gauss(91.0, 2.0))
                 err_msg = "ConnectionPoolExhausted: database max_connections reached (simulated)"
                 upstream_failed = True
             elif fault == "health_check_failure" and svc == "auth":
                 status = "ERROR"
-                latency = self._rng.uniform(220.0, 390.0)
                 err_msg = "AuthService readiness probe failing: token signing cache stale (simulated)"
                 upstream_failed = True
             elif fault == "unexpected_service_communication" and svc == "frontend":
                 status = "OK"
                 err_msg = None
-            elif self._rng.random() < base["error_rate"]:
-                status = "ERROR"
-                err_msg = f"Transient synthetic error in {svc}"
 
-            if upstream_failed and idx > 0:
-                pass  # downstream isn't affected by upstream, it's upstream that propagates back
             if svc == "payment" and status == "OK" and idempotency_key:
                 self.process_payment_idempotent(idempotency_key)
+
+            # Genuine wall-clock latency measured via perf_counter_ns() — zero fabricated gauss/uniform values.
+            latency = max(0.001, (time.perf_counter_ns() - t_step_start) / 1e6)
 
             # Record on service state
             is_err = status != "OK"
@@ -422,10 +435,11 @@ class MicroservicesCluster:
                 if err_msg:
                     st.recent_failures.append(f"{now.isoformat()}: {err_msg}")
             st.recent_statuses.append(is_err)
-            st.recent_latencies_ms.append(round(latency, 2))
-            st.window_latencies_ms.append(round(latency, 2))
-            st.cpu_usage = round(cpu, 2)
-            st.memory_usage = round(mem, 2)
+            st.recent_latencies_ms.append(round(latency, 3))
+            st.window_latencies_ms.append(round(latency, 3))
+            # Per-service container CPU/memory is genuinely unavailable in single-process simulation.
+            st.cpu_usage = None
+            st.memory_usage = None
 
             svc_label = ALIAS_EXAMPLES[svc] if (inject_alias and self._rng.random() < 0.25) else svc
             results.append({
@@ -433,9 +447,9 @@ class MicroservicesCluster:
                 "emitted_service_name": svc_label,
                 "operation_name": op,
                 "status": status,
-                "duration_ms": round(latency, 2),
-                "cpu_usage": round(cpu, 2),
-                "memory_usage": round(mem, 2),
+                "duration_ms": round(latency, 3),
+                "cpu_usage": None,
+                "memory_usage": None,
                 "error_message": err_msg,
                 "is_unexpected_edge": (idx == 1 and svc == "database" and chain[0][0] == "frontend"),
                 "idempotency_key": idempotency_key if svc == "payment" else None,
@@ -463,38 +477,24 @@ class MicroservicesCluster:
         }
 
     def flush_metric_snapshots(self) -> list[dict[str, Any]]:
-        """Produce per-service metric events for the current tick and reset window counters."""
+        """Produce per-service metric events using ONLY actual counted/measured window values."""
         now_iso = datetime.now(timezone.utc).isoformat()
         metrics: list[dict[str, Any]] = []
         for svc, st in self.services.items():
             req = st.window_requests
             errs = st.window_errors
             lats = st.window_latencies_ms
-            if req == 0:
-                base = SERVICE_BASELINES[svc]
-                avg_lat = round(float(sum(st.recent_latencies_ms) / len(st.recent_latencies_ms)), 2) if st.recent_latencies_ms else base["latency_ms"]
-                err_rate = round(float(sum(st.recent_statuses) / len(st.recent_statuses)), 4) if st.recent_statuses else 0.0
-            else:
-                avg_lat = round(float(sum(lats) / len(lats)), 2)
-                err_rate = round(errs / req, 4)
-
-            if st.active_fault == "payment_unavailable" and svc == "payment":
-                err_rate = max(err_rate, 0.95)
-                avg_lat = max(avg_lat, 510.0)
-            elif st.active_fault == "health_check_failure" and svc == "auth":
-                err_rate = max(err_rate, 0.8)
-            elif st.active_fault == "database_connection_failure" and svc == "database":
-                err_rate = max(err_rate, 0.9)
-                avg_lat = max(avg_lat, 420.0)
+            avg_lat: float | None = round(float(sum(lats) / len(lats)), 3) if lats else None
+            err_rate: float | None = round(errs / req, 4) if req > 0 else None
 
             metrics.append({
                 "timestamp": now_iso,
                 "service_name": svc,
-                "cpu_usage": st.cpu_usage,
-                "memory_usage": st.memory_usage,
+                "cpu_usage": None,
+                "memory_usage": None,
                 "request_count": req,
-                "error_rate": round(min(1.0, max(0.0, err_rate)), 4),
-                "response_latency_ms": max(0.0, avg_lat),
+                "error_rate": err_rate,
+                "response_latency_ms": avg_lat,
                 "health_check_ok": self.check_health(svc)["healthy"],
                 "scenario_id": st.active_fault or "normal_operation",
                 "incident_id": None,
@@ -507,15 +507,14 @@ class MicroservicesCluster:
     def get_snapshots(self) -> list[ServiceSnapshot]:
         out: list[ServiceSnapshot] = []
         for svc, st in self.services.items():
-            lats = sorted(st.recent_latencies_ms) if st.recent_latencies_ms else [SERVICE_BASELINES[svc]["latency_ms"]]
-            avg_lat = round(sum(lats) / len(lats), 2)
-            p95_idx = min(len(lats) - 1, int(len(lats) * 0.95))
-            p95_lat = round(lats[p95_idx], 2)
-            err_rate = round(sum(st.recent_statuses) / len(st.recent_statuses), 4) if st.recent_statuses else 0.0
+            lats = sorted(st.recent_latencies_ms)
+            avg_lat: float | None = round(sum(lats) / len(lats), 3) if lats else None
+            p95_lat: float | None = round(lats[min(len(lats) - 1, int(len(lats) * 0.95))], 3) if lats else None
+            err_rate: float | None = round(sum(st.recent_statuses) / len(st.recent_statuses), 4) if st.recent_statuses else None
             health = self.check_health(svc)
-            if not health["healthy"] or err_rate >= 0.25:
+            if not health["healthy"] or (err_rate is not None and err_rate >= 0.25):
                 status = "unhealthy"
-            elif err_rate >= 0.08 or avg_lat >= 150.0 or st.active_fault is not None:
+            elif (err_rate is not None and err_rate >= 0.08) or (avg_lat is not None and avg_lat >= 150.0) or st.active_fault is not None:
                 status = "degraded"
             else:
                 status = "healthy"
@@ -533,8 +532,8 @@ class MicroservicesCluster:
                     error_rate=err_rate,
                     avg_latency_ms=avg_lat,
                     p95_latency_ms=p95_lat,
-                    cpu_usage=st.cpu_usage,
-                    memory_usage=st.memory_usage,
+                    cpu_usage=None,
+                    memory_usage=None,
                     active_version=st.active_version,
                     replicas=[r.model_copy() for r in st.replicas],
                     dependencies=list(self.dependencies[svc]),

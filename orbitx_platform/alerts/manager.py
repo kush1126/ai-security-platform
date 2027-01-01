@@ -50,26 +50,26 @@ class AlertManager:
         if not snapshot.health_check_ok and snapshot.consecutive_health_failures >= thresholds.consecutive_health_failures:
             reasons.append("health_check_failure")
             severity = "critical"
-        elif snapshot.error_rate >= thresholds.error_rate_critical:
+        elif snapshot.error_rate is not None and snapshot.error_rate >= thresholds.error_rate_critical:
             reasons.append(f"error_rate_critical:{snapshot.error_rate:.2f}")
             severity = "critical"
-        elif snapshot.error_rate >= thresholds.error_rate_warning:
+        elif snapshot.error_rate is not None and snapshot.error_rate >= thresholds.error_rate_warning:
             reasons.append(f"error_rate_warning:{snapshot.error_rate:.2f}")
             severity = severity or "warning"
 
-        if snapshot.avg_latency_ms >= thresholds.latency_ms_critical:
+        if snapshot.avg_latency_ms is not None and snapshot.avg_latency_ms >= thresholds.latency_ms_critical:
             reasons.append(f"latency_critical:{snapshot.avg_latency_ms:.1f}ms")
             if severity != "critical":
                 severity = "high"
-        elif snapshot.avg_latency_ms >= thresholds.latency_ms_warning:
+        elif snapshot.avg_latency_ms is not None and snapshot.avg_latency_ms >= thresholds.latency_ms_warning:
             reasons.append(f"latency_warning:{snapshot.avg_latency_ms:.1f}ms")
             severity = severity or "warning"
 
-        if snapshot.cpu_usage >= thresholds.cpu_critical:
+        if snapshot.cpu_usage is not None and snapshot.cpu_usage >= thresholds.cpu_critical:
             reasons.append(f"cpu_critical:{snapshot.cpu_usage:.1f}%")
             if severity not in ("critical", "high"):
                 severity = "high"
-        elif snapshot.cpu_usage >= thresholds.cpu_warning:
+        elif snapshot.cpu_usage is not None and snapshot.cpu_usage >= thresholds.cpu_warning:
             reasons.append(f"cpu_warning:{snapshot.cpu_usage:.1f}%")
             severity = severity or "warning"
 

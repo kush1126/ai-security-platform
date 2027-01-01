@@ -65,11 +65,13 @@ class ServiceSnapshot(BaseModel):
     request_count: int = 0
     recent_requests: int = 0
     error_count: int = 0
-    error_rate: float = 0.0
-    avg_latency_ms: float = 0.0
-    p95_latency_ms: float = 0.0
-    cpu_usage: float = 0.0
-    memory_usage: float = 0.0
+    error_rate: float | None = None
+    avg_latency_ms: float | None = None
+    p95_latency_ms: float | None = None
+    cpu_usage: float | None = None
+    memory_usage: float | None = None
+    latency_source: str = "measured_perf_counter_ns"
+    metrics_note: str = "In-process simulator: request/error/latency measured directly; per-service OS CPU/mem N/A."
     active_version: str = "v1.2.0"
     replicas: list[ServiceReplica] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)

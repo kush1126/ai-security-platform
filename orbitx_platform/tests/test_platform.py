@@ -339,3 +339,49 @@ def test_rest_api_endpoints_and_settings_hard_safety_lock(tmp_path: Path) -> Non
         assert client.get("/api/performance").status_code == 200
 
     platform.collector.shutdown()
+
+
+def test_runtime_metrics_no_fake_overrides_and_all_six_verification_scenarios(tmp_path: Path) -> None:
+    async def _run() -> None:
+        settings = OrbitXSettings()
+        settings.recovery.cooldown_seconds = 0.0
+        settings.recovery.verification_interval_seconds = 0.02
+        platform = OrbitXPlatform(settings=settings, runtime_dir=tmp_path)
+
+        # Before any requests, latency and error_rate MUST be None (N/A), never hardcoded baselines
+        pre_snaps = platform.cluster.get_snapshots()
+        assert all(s.cpu_usage is None and s.memory_usage is None for s in pre_snaps)
+        assert all(s.avg_latency_ms is None and s.error_rate is None for s in pre_snaps)
+
+        # Real psutil process metrics MUST be present
+        pt = platform.cluster.get_runtime_process_metrics()
+        assert pt["source"] == "psutil_runtime"
+        assert pt["process_memory_rss_mb"] > 0
+        assert pt["per_service_os_metrics_available"] is False
+
+        # Health check updates all 8 components
+        hc = platform.run_system_health_check()
+        assert len(hc["components"]) == 8
+        assert len(hc["pipeline_stages"]) == 7
+        assert all(c["status"] == "running" and c["connected"] is True for c in hc["components"])
+
+        # Run all 6 end-to-end scenarios and verify every report is persisted with deltas
+        for scn in (
+            "normal_operation",
+            "payment_unavailable",
+            "high_latency",
+            "database_connection_failure",
+            "elevated_error_rate",
+            "health_check_failure",
+        ):
+            rep = await platform.run_scenario(scn, execute_recovery=True, inject_defects=True)
+            assert rep["test_id"].startswith("TST-")
+            assert rep["events_received"] > 0
+            assert rep["events_processed"] > 0
+            assert rep["payment_duplicates_created"] == 0
+            assert rep["status"] == "PASSED", f"Scenario {scn} failed: {rep['failure_reason']}"
+            assert (tmp_path / "verification_reports" / f"{rep['test_id']}.json").exists()
+
+        platform.collector.shutdown()
+
+    asyncio.run(_run())
