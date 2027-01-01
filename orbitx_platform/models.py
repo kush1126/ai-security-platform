@@ -152,6 +152,7 @@ class RecoveryActionRecord(BaseModel):
     execution_status: Literal["pending", "dry_run_simulated", "succeeded", "failed", "blocked", "skipped_duplicate"]
     safety_checks: list[SafetyCheckResult] = Field(default_factory=list)
     payment_safety_verified: bool = True
+    payment_metrics: dict[str, int] | None = None
     pre_health_ok: bool | None = None
     post_health_ok: bool | None = None
     verification_status: Literal["pending", "passed", "failed", "skipped_dry_run"] = "pending"

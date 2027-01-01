@@ -21,8 +21,10 @@ class RecoveryVerifier:
         original_fault: str | None,
         thresholds: AlertThresholds,
         policy: RecoveryPolicy,
+        incident_payment_baseline: dict[str, int] | None = None,
     ) -> dict[str, Any]:
         t0 = time.perf_counter_ns()
+        pre_pay = incident_payment_baseline or cluster.payment_ledger_integrity()
         probe_errors = 0
         probe_latencies: list[float] = []
         health_ok = True
@@ -82,15 +84,31 @@ class RecoveryVerifier:
             ),
         ]
 
+        payment_metrics: dict[str, int] | None = None
         if service_name == "payment":
             integrity = cluster.payment_ledger_integrity()
+            inc_auth = integrity["unique_payments_authorized"] - pre_pay.get("unique_payments_authorized", 0)
+            inc_dups = integrity["duplicate_transactions_created"] - pre_pay.get("duplicate_transactions_created", 0)
+            inc_prev = integrity["duplicate_payments_prevented"] - pre_pay.get("duplicate_payments_prevented", 0)
+            payment_metrics = {
+                "current_incident_authorized_transactions": inc_auth,
+                "current_incident_duplicate_transactions": inc_dups,
+                "current_incident_duplicates_prevented": inc_prev,
+                "session_authorized_transactions": integrity["unique_payments_authorized"],
+                "session_duplicate_transactions": integrity["duplicate_transactions_created"],
+                "session_duplicates_prevented": integrity["duplicate_payments_prevented"],
+            }
             checks.append(
                 VerificationCheck(
                     check_name="payment_idempotency_integrity",
-                    passed=integrity["duplicate_transactions_created"] == 0,
-                    observed_value=integrity["duplicate_transactions_created"],
+                    passed=inc_dups == 0 and integrity["duplicate_transactions_created"] == 0,
+                    observed_value=inc_dups,
                     threshold=0,
-                    detail=f"Zero duplicate payments (prevented={integrity['duplicate_payments_prevented']})",
+                    detail=(
+                        f"Incident: {inc_auth} authorized, {inc_dups} duplicate(s) (prevented={inc_prev}); "
+                        f"Session: {integrity['unique_payments_authorized']} authorized, "
+                        f"{integrity['duplicate_transactions_created']} duplicate(s)"
+                    ),
                 )
             )
 
@@ -101,4 +119,5 @@ class RecoveryVerifier:
             "post_health_ok": health_ok,
             "checks": checks,
             "verification_duration_ms": duration_ms,
+            "payment_metrics": payment_metrics,
         }

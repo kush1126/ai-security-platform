@@ -251,6 +251,7 @@ class SelfHealingEngine:
 
         # Execute permitted in-process simulation primitive
         t0 = time.perf_counter_ns()
+        incident_payment_baseline = self.cluster.payment_ledger_integrity()
         incident.status = "recovering"
         incident.timeline.append(IncidentTimelineEntry(
             stage="recovering",
@@ -297,10 +298,12 @@ class SelfHealingEngine:
             original_fault=incident.scenario_name,
             thresholds=thresholds,
             policy=policy,
+            incident_payment_baseline=incident_payment_baseline,
         )
         action.verification_checks = ver["checks"]
         action.verification_duration_ms = ver["verification_duration_ms"]
         action.post_health_ok = ver["post_health_ok"]
+        action.payment_metrics = ver.get("payment_metrics")
         action.updated_at = utc_now_iso()
         incident.timings.verification_duration_ms = ver["verification_duration_ms"]
 

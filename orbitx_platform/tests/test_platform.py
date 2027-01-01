@@ -385,3 +385,89 @@ def test_runtime_metrics_no_fake_overrides_and_all_six_verification_scenarios(tm
         platform.collector.shutdown()
 
     asyncio.run(_run())
+
+
+def test_forensic_fixes_evidence_rca_replica_isolation_and_idempotency(tmp_path: Path) -> None:
+    """Verifies all 3 forensic audit fixes from INC-0021-245B39."""
+    async def _run() -> None:
+        # --- Test A: RCA must NOT claim HTTP 503 when only health-check failure exists ---
+        adapter = MockHeuristicRCAAdapter()
+        hc_only_payload = RCAInputPayload(
+            incident_id="INC-HC-ONLY",
+            trigger_service="payment",
+            trigger_reason="health_check_failure",
+            detected_at=datetime.now(timezone.utc).isoformat(),
+            correlated_windows=[],
+            recent_error_logs=[],
+            recent_error_traces=[],
+            unexpected_edges=[],
+            service_metrics_snapshot={
+                "payment": {"health_check_ok": False, "error_rate": None, "response_latency_ms": None, "active_fault": "payment_unavailable"},
+            },
+            dependency_edges=[["frontend", "order"], ["order", "payment"]],
+        )
+        hc_res = await adapter.analyze(hc_only_payload)
+        assert hc_res.is_mock is True
+        assert "503" not in hc_res.suspected_root_cause
+        assert "health-check failure only" in hc_res.suspected_root_cause
+        assert "no HTTP error logs or error traces" in hc_res.suspected_root_cause
+        assert "Observed (health_check_probe)" in hc_res.suspected_root_cause
+
+        # --- Test B: Payment failure scenario generates real failure logs/traces, isolates payment-1, and separates idempotency ---
+        settings = OrbitXSettings()
+        settings.recovery.cooldown_seconds = 0.0
+        settings.recovery.verification_interval_seconds = 0.02
+        platform = OrbitXPlatform(settings=settings, runtime_dir=tmp_path)
+
+        # Seed prior session-wide payment transactions BEFORE the test run
+        platform.cluster.process_payment_idempotent("prior-session-tx-1", 1000)
+        platform.cluster.process_payment_idempotent("prior-session-tx-2", 1000)
+        assert platform.cluster.payment_ledger_integrity()["unique_payments_authorized"] == 2
+
+        rep = await platform.run_scenario("payment_unavailable", execute_recovery=True, inject_defects=True)
+        assert rep["status"] == "PASSED"
+        assert rep["incidents_created"] >= 1
+
+        inc = platform.alert_manager.incidents[rep["incident_ids"][0]]
+        # 1. Actual checkout failure telemetry captured on payment
+        assert len(inc.evidence_logs) > 0, "Expected actual payment ERROR logs"
+        assert len(inc.evidence_traces) > 0, "Expected actual payment ERROR trace spans"
+        assert any("503" in lg["message"] for lg in inc.evidence_logs)
+        # 2. Exact log <-> trace correlation preserved
+        log_tids = {lg["trace_id"] for lg in inc.evidence_logs if lg.get("trace_id")}
+        trace_tids = {tr["trace_id"] for tr in inc.evidence_traces if tr.get("trace_id")}
+        assert len(log_tids & trace_tids) > 0
+        assert rep["correlated_events"] > 0
+        # 3. RCA explicitly cites observed 503 error logs/traces & distinguishes observed vs inferred
+        assert inc.rca_result is not None and inc.rca_result.is_mock is True
+        assert "503" in inc.rca_result.suspected_root_cause
+        assert "Observed (" in inc.rca_result.suspected_root_cause
+        assert "Inferred:" in inc.rca_result.suspected_root_cause
+        assert any(e.modality == "log" for e in inc.rca_result.supporting_evidence)
+        assert any(e.modality == "trace" for e in inc.rca_result.supporting_evidence)
+        # 4. Recovery routed traffic to healthy replica & kept original payment-1 isolated
+        pay_reps = {r.replica_id: r for r in platform.cluster.services["payment"].replicas}
+        assert pay_reps["payment-1"].healthy is False
+        assert pay_reps["payment-1"].receiving_traffic is False
+        assert pay_reps["payment-2"].healthy is True
+        assert pay_reps["payment-2"].receiving_traffic is True
+        # 5. All 5 post-recovery verification checks passed
+        assert inc.recovery_action is not None
+        assert len(inc.recovery_action.verification_checks) == 5
+        assert all(c.passed for c in inc.recovery_action.verification_checks)
+        # 6. Payment idempotency counters cleanly separated (incident vs test vs session)
+        pm = inc.recovery_action.payment_metrics
+        assert pm is not None
+        assert pm["current_incident_authorized_transactions"] == 3  # 3 verification checkout probes
+        assert pm["current_incident_duplicate_transactions"] == 0
+        assert pm["session_authorized_transactions"] > pm["current_incident_authorized_transactions"]
+        assert rep["payment_metrics"]["session_authorized_transactions"] == pm["session_authorized_transactions"]
+        assert rep["payment_metrics"]["test_authorized_transactions"] < rep["payment_metrics"]["session_authorized_transactions"]
+        assert rep["payment_metrics"]["test_duplicate_transactions"] == 0
+        assert rep["payment_metrics"]["session_duplicate_transactions"] == 0
+        idemp_check = next(c for c in inc.recovery_action.verification_checks if c.check_name == "payment_idempotency_integrity")
+        assert "Incident:" in idemp_check.detail and "Session:" in idemp_check.detail
+
+        platform.collector.shutdown()
+
+    asyncio.run(_run())

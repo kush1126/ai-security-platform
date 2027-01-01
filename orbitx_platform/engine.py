@@ -185,6 +185,7 @@ class OrbitXPlatform:
         inject_defects: bool | None = None,
         auto_recover: bool = False,
         override_dry_run: bool | None = None,
+        forced_flow_type: str | None = None,
     ) -> list[IncidentRecord]:
         """Execute one full telemetry collection -> event bus -> DE -> detection tick."""
         async with self._tick_lock:
@@ -193,7 +194,7 @@ class OrbitXPlatform:
             unexpected_seen_services: set[str] = set()
 
             for _ in range(requests):
-                flow = self.cluster.simulate_request_flow(inject_alias=use_defects)
+                flow = self.cluster.simulate_request_flow(flow_type=forced_flow_type, inject_alias=use_defects)
                 if flow.get("unexpected_edge"):
                     unexpected_seen_services.add("frontend")
                 self.collector.emit_trace_flow(flow)
@@ -420,15 +421,28 @@ class OrbitXPlatform:
         else:
             injection = self.cluster.inject_fault(scenario_name)
             override_dry_run = False if execute_recovery else None
-            # For execute_recovery runs on repeated scenarios, bypass only if user explicitly asked for isolated recovery test
+            # Route deterministic traffic through the targeted service so actual request failure
+            # telemetry (logs, metrics, and nested traces) is generated instead of relying on RNG.
+            target_flow_map = {
+                "payment_unavailable": "checkout",
+                "elevated_error_rate": "checkout",
+                "high_latency": "checkout",
+                "database_connection_failure": "checkout",
+                "health_check_failure": "login",
+            }
+            forced_flow = target_flow_map.get(scenario_name)
             for _ in range(max(2, self.settings.thresholds.consecutive_health_failures)):
                 incs = await self.run_tick(
                     requests=4,
                     inject_defects=inject_defects,
                     auto_recover=False,
                     override_dry_run=override_dry_run,
+                    forced_flow_type=forced_flow,
                 )
                 created.extend(incs)
+                # Stop injecting additional failure ticks once the pipeline has detected & processed the target incident.
+                if execute_recovery and created:
+                    break
 
             if execute_recovery:
                 for inc in created:
@@ -512,6 +526,13 @@ class OrbitXPlatform:
             "detection_latency_ms": det_lat,
             "recovery_duration_ms": rec_dur,
             "payment_ledger": post_pay,
+            "payment_metrics": {
+                "session_authorized_transactions": post_pay["unique_payments_authorized"],
+                "test_authorized_transactions": post_pay["unique_payments_authorized"] - pre_pay["unique_payments_authorized"],
+                "test_duplicate_transactions": pay_dups,
+                "session_duplicate_transactions": post_pay["duplicate_transactions_created"],
+                "test_duplicates_prevented": post_pay["duplicate_payments_prevented"] - pre_pay["duplicate_payments_prevented"],
+            },
             "payment_duplicates_created": pay_dups,
             "status": "PASSED" if passed else "FAILED",
             "failure_reason": failure_reason,

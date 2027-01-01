@@ -124,45 +124,48 @@ class MockHeuristicRCAAdapter:
         root_svc = candidates[0] if candidates and _anomaly_score(candidates[0]) > 1.0 else trigger
         rm = metrics.get(root_svc, {})
 
-        # Collect concrete telemetry evidence
+        # Collect concrete telemetry evidence strictly from payload (never invented)
+        svc_error_logs = [lg for lg in payload.recent_error_logs if lg.get("service_name") == root_svc]
+        svc_error_traces = [tr for tr in payload.recent_error_traces if tr.get("service_name") == root_svc]
+        has_observed_503 = any("503" in str(lg.get("message", "")) for lg in svc_error_logs)
+        has_observed_500 = any("500" in str(lg.get("message", "")) for lg in svc_error_logs)
+
         if not rm.get("health_check_ok", True):
             evidence.append(RCAEvidenceItem(
                 modality="metric",
                 service_name=root_svc,
-                summary=f"Health check probe failing on {root_svc}",
+                summary=f"[observed:metric] Health check probe failing on {root_svc}",
                 value=False,
             ))
         if (rm.get("error_rate") is not None) and float(rm["error_rate"]) >= 0.08:
             evidence.append(RCAEvidenceItem(
                 modality="metric",
                 service_name=root_svc,
-                summary=f"Elevated error rate observed: {float(rm['error_rate']) * 100:.1f}%",
+                summary=f"[observed:metric] Elevated error rate observed: {float(rm['error_rate']) * 100:.1f}%",
                 value=rm["error_rate"],
             ))
         if (rm.get("response_latency_ms") is not None) and float(rm["response_latency_ms"]) >= 150.0:
             evidence.append(RCAEvidenceItem(
                 modality="metric",
                 service_name=root_svc,
-                summary=f"High response latency observed: {float(rm['response_latency_ms']):.1f} ms",
+                summary=f"[observed:metric] High response latency observed: {float(rm['response_latency_ms']):.1f} ms",
                 value=rm["response_latency_ms"],
             ))
-        for lg in payload.recent_error_logs[:3]:
-            if lg.get("service_name") == root_svc:
-                evidence.append(RCAEvidenceItem(
-                    modality="log",
-                    service_name=root_svc,
-                    summary=lg.get("message", "Error log"),
-                    timestamp=lg.get("timestamp_utc"),
-                ))
-        for tr in payload.recent_error_traces[:2]:
-            if tr.get("service_name") == root_svc:
-                evidence.append(RCAEvidenceItem(
-                    modality="trace",
-                    service_name=root_svc,
-                    summary=f"Span {tr.get('operation_name')} returned {tr.get('status')} ({tr.get('duration_ms')} ms)",
-                    timestamp=tr.get("start_timestamp_utc"),
-                    value=tr.get("duration_ms"),
-                ))
+        for lg in svc_error_logs[:3]:
+            evidence.append(RCAEvidenceItem(
+                modality="log",
+                service_name=root_svc,
+                summary=f"[observed:log] {lg.get('message', 'Error log')}",
+                timestamp=lg.get("timestamp_utc"),
+            ))
+        for tr in svc_error_traces[:2]:
+            evidence.append(RCAEvidenceItem(
+                modality="trace",
+                service_name=root_svc,
+                summary=f"[observed:trace] Span {tr.get('operation_name')} returned {tr.get('status')} ({tr.get('duration_ms')} ms)",
+                timestamp=tr.get("start_timestamp_utc"),
+                value=tr.get("duration_ms"),
+            ))
 
         # BFS upstream callers impacted by root_svc
         impacted: list[str] = []
@@ -180,40 +183,84 @@ class MockHeuristicRCAAdapter:
             evidence.append(RCAEvidenceItem(
                 modality="dependency_graph",
                 service_name=root_svc,
-                summary=f"Upstream callers potentially impacted via dependency graph: {', '.join(impacted)}",
+                summary=f"[inferred:dependency_graph] Upstream callers potentially impacted: {', '.join(impacted)}",
                 value=impacted,
             ))
 
-        # Determine mock suspected cause & recovery recommendation
+        # Build concise observed-evidence source string so every explanation cites what actually existed
+        obs_parts: list[str] = []
+        if not rm.get("health_check_ok", True):
+            obs_parts.append("health_check_probe")
+        if svc_error_logs:
+            obs_parts.append(f"{len(svc_error_logs)}_error_log(s)")
+        if svc_error_traces:
+            obs_parts.append(f"{len(svc_error_traces)}_error_trace(s)")
+        if (rm.get("error_rate") is not None) and float(rm["error_rate"]) >= 0.08:
+            obs_parts.append("error_rate_metric")
+        if (rm.get("response_latency_ms") is not None) and float(rm["response_latency_ms"]) >= 150.0:
+            obs_parts.append("latency_metric")
+        evidence_source_tag = ", ".join(obs_parts) if obs_parts else "trigger_signal_only"
+
+        # Determine mock suspected cause & recovery recommendation strictly from observed evidence
         err_rate = float(rm.get("error_rate") or 0.0)
         lat_ms = float(rm.get("response_latency_ms") or 0.0)
         health_ok = bool(rm.get("health_check_ok", True))
         fault_hint = str(rm.get("active_fault") or payload.trigger_reason).lower()
+        has_request_errors = bool(svc_error_logs or svc_error_traces)
 
         if "elevated_error_rate" in fault_hint or ("canary" in str(rm.get("active_version", ""))):
-            cause = f"Simulated faulty deployment ({rm.get('active_version', 'bad-canary')}) causing elevated 5xx error rate on {root_svc}."
+            err_detail = "HTTP 500 errors observed" if has_observed_500 else ("request errors observed" if has_request_errors else "elevated error-rate metric observed")
+            cause = (
+                f"Observed ({evidence_source_tag}): {err_detail} on {root_svc} "
+                f"(active version: {rm.get('active_version', 'unknown')}). "
+                f"Inferred: faulty deployment causing regression."
+            )
             action = "rollback_deployment_simulation"
-            reason = f"High error rate ({err_rate * 100:.1f}%) correlates with canary version; rolling back to previous known-good release isolates the regression."
+            reason = f"Error signal ({err_rate * 100:.1f}%) on {rm.get('active_version', 'unknown')} sourced from [{evidence_source_tag}]; rolling back isolates the regression."
         elif "high_latency" in fault_hint or (health_ok and lat_ms >= 150.0):
-            cause = f"Sustained latency saturation on {root_svc} ({lat_ms:.1f} ms) propagating to upstream callers."
+            cause = (
+                f"Observed ({evidence_source_tag}): elevated latency on {root_svc} ({lat_ms:.1f} ms). "
+                f"Inferred: capacity/latency saturation propagating to upstream callers."
+            )
             action = "scale_service_within_limits"
-            reason = "Adding a replica within configured limits reduces request queuing latency."
+            reason = f"Latency threshold breached (sourced from [{evidence_source_tag}]); adding a replica within limits reduces queuing latency."
         elif not health_ok and root_svc == "payment":
-            cause = f"Primary {root_svc} service instance unavailable (health check failing, checkout requests returning 503)."
+            if has_observed_503:
+                obs_clause = f"health-check failure and observed HTTP 503 error log(s)/trace(s) ({len(svc_error_logs)} log(s), {len(svc_error_traces)} trace(s))"
+            elif has_request_errors:
+                obs_clause = f"health-check failure and observed request error telemetry ({len(svc_error_logs)} log(s), {len(svc_error_traces)} trace(s))"
+            else:
+                obs_clause = "health-check failure only (no HTTP error logs or error traces observed in correlated window)"
+            cause = (
+                f"Observed ({evidence_source_tag}): {obs_clause} on {root_svc}. "
+                f"Inferred: primary {root_svc} instance unavailable."
+            )
             action = "route_traffic_to_healthy_replica"
-            reason = "Healthy standby replica is available; shifting traffic avoids blind payment retries and preserves transaction idempotency."
+            reason = f"Evidence [{evidence_source_tag}] indicates unhealthy primary {root_svc} instance; shifting traffic to a healthy replica avoids blind payment retries and preserves transaction idempotency."
         elif not health_ok and root_svc == "database":
-            cause = "Database connection pool exhaustion / unhealthy primary instance impacting dependent services."
+            obs_clause = f"health-check failure with {len(svc_error_logs)} error log(s) and {len(svc_error_traces)} error trace(s)" if has_request_errors else "health-check failure only (no error logs or traces observed)"
+            cause = (
+                f"Observed ({evidence_source_tag}): {obs_clause} on {root_svc}. "
+                f"Inferred: database instance/connection failure."
+            )
             action = "restart_service_instance"
-            reason = "Restarting the unhealthy simulated database instance clears exhausted connection state before verifying dependent health."
+            reason = f"Evidence [{evidence_source_tag}] indicates unhealthy {root_svc} instance; controlled restart clears simulated failure state before verification."
         elif not health_ok:
-            cause = f"Readiness/liveness health-check failure detected on {root_svc} instance."
+            obs_clause = f"health-check failure with {len(svc_error_logs)} error log(s) and {len(svc_error_traces)} error trace(s)" if has_request_errors else "health-check failure only (no error logs or traces observed)"
+            cause = (
+                f"Observed ({evidence_source_tag}): {obs_clause} on {root_svc}. "
+                f"Inferred: readiness/liveness failure on {root_svc} instance."
+            )
             action = "restart_service_instance"
-            reason = f"Controlled instance restart restores the failing {root_svc} health check without modifying cluster topology."
+            reason = f"Evidence [{evidence_source_tag}] shows failing {root_svc} health check; controlled restart restores the instance without altering cluster topology."
         else:
-            cause = f"Elevated anomaly signals detected on {root_svc} (error_rate={err_rate * 100:.1f}%, latency={lat_ms:.1f} ms)."
+            cause = (
+                f"Observed ({evidence_source_tag}): anomaly signals on {root_svc} "
+                f"(error_rate={err_rate * 100:.1f}%, latency={lat_ms:.1f} ms). "
+                f"Inferred: degraded service requiring inspection."
+            )
             action = "restart_service_instance"
-            reason = "Safe controlled restart recommended pending live AI/ML model confirmation."
+            reason = f"Safe controlled restart recommended from [{evidence_source_tag}] pending live AI/ML model confirmation."
 
         latency_ms = (time.perf_counter_ns() - t0) / 1e6
         return RCAResult(

@@ -401,7 +401,7 @@ class MicroservicesCluster:
                     upstream_failed = True
             elif fault == "high_latency" and svc == "order":
                 # Actual bounded wall-clock delay so perf_counter_ns() genuinely measures elevated latency.
-                time.sleep(0.18)
+                time.sleep(0.22)
                 if self._rng.random() < 0.35:
                     status = "TIMEOUT"
                     err_msg = "Simulated timeout waiting for order processing thread pool"
