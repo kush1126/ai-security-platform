@@ -1,0 +1,90 @@
+{
+  "generated_at_utc": "2027-01-01T08:41:35.674953+00:00",
+  "benchmark_note": "Measured with tracemalloc on the isolated synthetic telemetry pipeline (2 scenarios: normal_baseline + sudden_latency_spike, quality defects enabled).",
+  "tiers": [
+    {
+      "tier": "small",
+      "duration_seconds": 20,
+      "requests_per_second": 4,
+      "total_raw_records": 1515,
+      "valid_records": 1505,
+      "correlated_windows": 240,
+      "timings_seconds": {
+        "generation": 0.109,
+        "preprocessing": 0.1883,
+        "correlation": 0.3811,
+        "export": 0.1527,
+        "total": 0.8311
+      },
+      "wall_total_seconds": 0.833,
+      "peak_memory_mb": 3.82,
+      "overall_records_per_sec": 1818.7,
+      "preprocess_records_per_sec": 8045.7,
+      "correlation_records_per_sec": 3975.3,
+      "all_reconciled": true
+    },
+    {
+      "tier": "medium",
+      "duration_seconds": 60,
+      "requests_per_second": 6,
+      "total_raw_records": 6459,
+      "valid_records": 6449,
+      "correlated_windows": 720,
+      "timings_seconds": {
+        "generation": 0.3881,
+        "preprocessing": 0.5209,
+        "correlation": 0.4311,
+        "export": 0.1776,
+        "total": 1.5175
+      },
+      "wall_total_seconds": 1.5198,
+      "peak_memory_mb": 4.12,
+      "overall_records_per_sec": 4249.9,
+      "preprocess_records_per_sec": 12399.7,
+      "correlation_records_per_sec": 14982.6,
+      "all_reconciled": true
+    },
+    {
+      "tier": "large",
+      "duration_seconds": 120,
+      "requests_per_second": 8,
+      "total_raw_records": 16743,
+      "valid_records": 16733,
+      "correlated_windows": 1440,
+      "timings_seconds": {
+        "generation": 0.9673,
+        "preprocessing": 1.412,
+        "correlation": 0.4756,
+        "export": 0.2863,
+        "total": 3.1412
+      },
+      "wall_total_seconds": 3.1431,
+      "peak_memory_mb": 10.87,
+      "overall_records_per_sec": 5326.9,
+      "preprocess_records_per_sec": 11857.6,
+      "correlation_records_per_sec": 35204.0,
+      "all_reconciled": true
+    },
+    {
+      "tier": "xlarge",
+      "duration_seconds": 180,
+      "requests_per_second": 10,
+      "total_raw_records": 30857,
+      "valid_records": 30847,
+      "correlated_windows": 2160,
+      "timings_seconds": {
+        "generation": 1.8851,
+        "preprocessing": 2.239,
+        "correlation": 0.6037,
+        "export": 0.3554,
+        "total": 5.0832
+      },
+      "wall_total_seconds": 5.0851,
+      "peak_memory_mb": 19.19,
+      "overall_records_per_sec": 6068.1,
+      "preprocess_records_per_sec": 13781.6,
+      "correlation_records_per_sec": 51113.1,
+      "all_reconciled": true
+    }
+  ]
+}
