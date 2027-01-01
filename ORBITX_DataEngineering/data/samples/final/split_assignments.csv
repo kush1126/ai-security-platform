@@ -1,0 +1,4 @@
+incident_id,case_id,benchmark,system,fault_type,root_cause_service,repetition,split
+INC-0002,re2ob_checkoutservice_cpu_2,RE2-OB,ob,cpu,checkoutservice,2,test
+INC-0215,re2tt_ts-order-service_socket_2,RE2-TT,tt,socket,ts-order-service,2,train
+INC-0172,re2ss_user_loss_1,RE2-SS,ss,loss,user,1,val

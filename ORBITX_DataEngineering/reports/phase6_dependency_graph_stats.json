@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-30T16:56:30.377505+00:00",
+    "elapsed_seconds": 295.85,
+    "traced_cases_processed": 180,
+    "untraced_cases_excluded": 90,
+    "untraced_systems": {
+      "RE2-SS": 90
+    },
+    "total_spans_scanned": 101806139,
+    "total_cross_service_span_edges": 26866189,
+    "total_intra_service_span_edges": 71212980,
+    "total_orphan_spans_skipped": 1051080,
+    "note": "Only exact trace parent->child cross-service calls are included. No inferred or fabricated edges exist."
+  },
+  "validation": {
+    "valid": true,
+    "node_count": 34,
+    "edge_count": 64,
+    "inferred_edge_count": 0,
+    "zero_observation_edges": 0,
+    "by_system": {
+      "ob": {
+        "nodes": 7,
+        "edges": 9,
+        "connected_components": 1,
+        "isolated_nodes": 0,
+        "simple_cycles_count": 0
+      },
+      "tt": {
+        "nodes": 27,
+        "edges": 55,
+        "connected_components": 3,
+        "isolated_nodes": 1,
+        "simple_cycles_count": 2
+      }
+    },
+    "errors": [],
+    "warnings": []
+  },
+  "exported": {
+    "json": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\dependency_graph\\service_dependency_graph.json",
+    "graphml": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\dependency_graph\\service_dependency_graph.graphml",
+    "services_csv": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\dependency_graph\\services.csv",
+    "relationships_csv": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\dependency_graph\\service_relationships.csv"
+  }
+}

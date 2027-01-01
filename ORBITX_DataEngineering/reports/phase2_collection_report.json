@@ -1,0 +1,215 @@
+{
+  "generated_at_utc": "2026-12-30T15:40:18.289107+00:00",
+  "repo_id": "phamquiluan/RCAEval",
+  "repo_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "raw_data_dir": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\raw\\rcaeval",
+  "download_elapsed_seconds": 755.68,
+  "disk_space_before": {
+    "path": "C:\\Users\\kparm\\OneDrive\\Desktop\\ORBIT-X\\ORBITX_DataEngineering\\data\\raw\\rcaeval",
+    "free_bytes": 95926964224,
+    "free_human": "89.34 GB",
+    "total_bytes": 484545204224,
+    "total_human": "451.27 GB",
+    "expected_download_bytes": 2989319121,
+    "expected_download_human": "2.78 GB",
+    "safety_buffer_bytes": 5368709120,
+    "safety_buffer_human": "5.00 GB",
+    "sufficient_space": true
+  },
+  "disk_space_after": {
+    "free_bytes": 93019578368,
+    "free_human": "86.63 GB",
+    "total_bytes": 484545204224,
+    "total_human": "451.27 GB"
+  },
+  "verification_summary": {
+    "total_expected_cases": 270,
+    "total_verified_cases": 270,
+    "missing_case_directories": [],
+    "extra_case_directories": [],
+    "other_unexpected_files": [],
+    "expected_case_files_total": 989,
+    "actual_case_files_total": 989,
+    "file_counts_expected_vs_actual": {
+      "inject_time.txt": {
+        "expected": 270,
+        "actual": 270,
+        "matches": true
+      },
+      "metrics.parquet": {
+        "expected": 270,
+        "actual": 270,
+        "matches": true
+      },
+      "logs.parquet": {
+        "expected": 269,
+        "actual": 269,
+        "matches": true
+      },
+      "traces.parquet": {
+        "expected": 180,
+        "actual": 180,
+        "matches": true
+      }
+    },
+    "file_sizes_actual": {
+      "inject_time.txt": {
+        "bytes": 2700,
+        "human": "2.64 KB"
+      },
+      "metrics.parquet": {
+        "bytes": 113716633,
+        "human": "108.45 MB"
+      },
+      "logs.parquet": {
+        "bytes": 371980608,
+        "human": "354.75 MB"
+      },
+      "traces.parquet": {
+        "bytes": 2503619180,
+        "human": "2.33 GB"
+      }
+    },
+    "root_metadata_files_downloaded": {
+      "cases.parquet": {
+        "bytes": 31157,
+        "human": "30.43 KB"
+      },
+      "README.md": {
+        "bytes": 7887,
+        "human": "7.70 KB"
+      }
+    },
+    "expected_re2_bytes": 2989319121,
+    "expected_re2_human": "2.78 GB",
+    "actual_re2_bytes": 2989319121,
+    "actual_re2_human": "2.78 GB",
+    "exact_total_size_match": true,
+    "completeness_breakdown": {
+      "complete_metrics_logs_traces": 179,
+      "expected_no_traces_sock_shop": 90,
+      "known_source_gap_missing_logs": 1
+    },
+    "missing_logs_cases": [
+      {
+        "case_id": "re2tt_ts-auth-service_cpu_1",
+        "dataset": "RE2-TT",
+        "root_cause_service": "ts-auth-service",
+        "fault": "cpu",
+        "completeness_status": "known_source_gap_missing_logs"
+      }
+    ],
+    "missing_traces_summary": {
+      "RE2-SS": 90
+    },
+    "integrity_checks": {
+      "empty_files_count": 0,
+      "empty_files": [],
+      "corrupt_parquet_count": 0,
+      "corrupt_parquet_files": [],
+      "unexpected_missing_count": 0,
+      "unexpected_missing": [],
+      "row_count_mismatches_count": 0,
+      "row_count_mismatches": [],
+      "inject_time_mismatches_count": 0,
+      "inject_time_mismatches": [],
+      "all_checks_passed": true
+    },
+    "by_dataset": {
+      "RE2-OB": {
+        "system_name": "Online Boutique",
+        "cases": 90,
+        "inject_time_files": 90,
+        "metrics_files": 90,
+        "logs_files": 90,
+        "traces_files": 90,
+        "total_bytes": 922484805,
+        "total_size_human": "879.75 MB",
+        "total_metrics_rows": 128742,
+        "total_logs_rows": 15053223,
+        "total_traces_rows": 34461235,
+        "fault_distribution": {
+          "cpu": 15,
+          "delay": 15,
+          "disk": 15,
+          "loss": 15,
+          "mem": 15,
+          "socket": 15
+        },
+        "service_distribution": {
+          "checkoutservice": 18,
+          "currencyservice": 18,
+          "emailservice": 18,
+          "productcatalogservice": 18,
+          "recommendationservice": 18
+        },
+        "completeness_counts": {
+          "complete_metrics_logs_traces": 90
+        }
+      },
+      "RE2-SS": {
+        "system_name": "Sock Shop",
+        "cases": 90,
+        "inject_time_files": 90,
+        "metrics_files": 90,
+        "logs_files": 90,
+        "traces_files": 0,
+        "total_bytes": 101086392,
+        "total_size_human": "96.40 MB",
+        "total_metrics_rows": 129690,
+        "total_logs_rows": 7566220,
+        "total_traces_rows": 0,
+        "fault_distribution": {
+          "cpu": 15,
+          "delay": 15,
+          "disk": 15,
+          "loss": 15,
+          "mem": 15,
+          "socket": 15
+        },
+        "service_distribution": {
+          "carts": 18,
+          "catalogue": 18,
+          "orders": 18,
+          "payment": 18,
+          "user": 18
+        },
+        "completeness_counts": {
+          "expected_no_traces_sock_shop": 90
+        }
+      },
+      "RE2-TT": {
+        "system_name": "Train Ticket",
+        "cases": 90,
+        "inject_time_files": 90,
+        "metrics_files": 90,
+        "logs_files": 89,
+        "traces_files": 90,
+        "total_bytes": 1965747924,
+        "total_size_human": "1.83 GB",
+        "total_metrics_rows": 129690,
+        "total_logs_rows": 21012021,
+        "total_traces_rows": 67345051,
+        "fault_distribution": {
+          "cpu": 15,
+          "delay": 15,
+          "disk": 15,
+          "loss": 15,
+          "mem": 15,
+          "socket": 15
+        },
+        "service_distribution": {
+          "ts-auth-service": 18,
+          "ts-order-service": 18,
+          "ts-route-service": 18,
+          "ts-train-service": 18,
+          "ts-travel-service": 18
+        },
+        "completeness_counts": {
+          "complete_metrics_logs_traces": 89,
+          "known_source_gap_missing_logs": 1
+        }
+      }
+    }
+  }
+}

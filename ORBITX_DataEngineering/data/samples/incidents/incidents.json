@@ -1,0 +1,589 @@
+[
+  {
+    "incident_id": "INC-0002",
+    "case_id": "re2ob_checkoutservice_cpu_2",
+    "benchmark": "RE2-OB",
+    "system": "ob",
+    "system_name": "Online Boutique",
+    "affected_service": "checkoutservice",
+    "fault_type": "cpu",
+    "fault_description": "CPU stress",
+    "repetition": 2,
+    "injection_timestamp": "2024-02-21T00:29:21+00:00",
+    "injection_epoch_seconds": 1708475361,
+    "time_start_utc": "2024-02-21T00:17:21+00:00",
+    "time_end_utc": "2024-02-21T00:32:50+00:00",
+    "duration_minutes": 15.5,
+    "symptoms": [
+      {
+        "symptom_type": "cpu_increase",
+        "modality": "metrics",
+        "service_name": "checkoutservice",
+        "description": "Observed cpu mean increase of +2943.4% (pre=0.4854, post=14.77) on root-cause service.",
+        "pre_value": 0.485441,
+        "post_value": 14.77406,
+        "delta": 14.288619,
+        "pct_change": 2943.43,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p50_increase",
+        "modality": "metrics",
+        "service_name": "checkoutservice",
+        "description": "Observed latency_p50 mean increase of +112.9% (pre=0.08257, post=0.1758) on root-cause service.",
+        "pre_value": 0.082568,
+        "post_value": 0.175788,
+        "delta": 0.09322,
+        "pct_change": 112.9,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p90_increase",
+        "modality": "metrics",
+        "service_name": "checkoutservice",
+        "description": "Observed latency_p90 mean increase of +74.8% (pre=0.2141, post=0.3743) on root-cause service.",
+        "pre_value": 0.214143,
+        "post_value": 0.374258,
+        "delta": 0.160115,
+        "pct_change": 74.77,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "memory_increase",
+        "modality": "metrics",
+        "service_name": "checkoutservice",
+        "description": "Observed memory mean increase of +32.2% (pre=1.321e+07, post=1.747e+07) on root-cause service.",
+        "pre_value": 13210817.422222,
+        "post_value": 17471761.066667,
+        "delta": 4260943.644445,
+        "pct_change": 32.25,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "workload_decrease",
+        "modality": "metrics",
+        "service_name": "checkoutservice",
+        "description": "Observed workload mean decrease of -20.4% (pre=1.074, post=0.8554) on root-cause service.",
+        "pre_value": 1.074282,
+        "post_value": 0.855381,
+        "delta": -0.218901,
+        "pct_change": -20.38,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "trace_latency_increase",
+        "modality": "traces",
+        "service_name": "checkoutservice",
+        "description": "Observed mean span duration increase of +76.4% (pre=11.694 ms, post=20.632 ms).",
+        "pre_value": 11.694234,
+        "post_value": 20.631742,
+        "delta": 8.9375,
+        "pct_change": 76.43,
+        "origin": "derived_from_telemetry"
+      }
+    ],
+    "symptoms_origin": "derived_from_telemetry_pre_vs_post_injection",
+    "root_cause": {
+      "service": "checkoutservice",
+      "fault_type": "cpu",
+      "description": "CPU stress",
+      "label_origin": "rcaeval_ground_truth_fault_injection",
+      "verification_status": "source_labelled"
+    },
+    "supporting_evidence": {
+      "correlation_window_rows": 13020,
+      "multi_modal_window_rows": 7551,
+      "three_modal_window_rows": 2717,
+      "exact_id_log_trace_matches": 0,
+      "exact_parent_child_span_links": 187535,
+      "services_observed_count": 14,
+      "missing_modalities": [],
+      "root_cause_metric_shifts": {
+        "cpu": {
+          "pre_mean": 0.485441,
+          "post_mean": 14.77406,
+          "delta": 14.288619,
+          "pct_change": 2943.43
+        },
+        "memory": {
+          "pre_mean": 13210817.422222,
+          "post_mean": 17471761.066667,
+          "delta": 4260943.644445,
+          "pct_change": 32.25
+        },
+        "disk_io": {
+          "pre_mean": 0.0,
+          "post_mean": 0.0,
+          "delta": 0.0,
+          "pct_change": null
+        },
+        "socket": {
+          "pre_mean": 9.0,
+          "post_mean": 10.519048,
+          "delta": 1.519048,
+          "pct_change": 16.88
+        },
+        "latency_p50": {
+          "pre_mean": 0.082568,
+          "post_mean": 0.175788,
+          "delta": 0.09322,
+          "pct_change": 112.9
+        },
+        "latency_p90": {
+          "pre_mean": 0.214143,
+          "post_mean": 0.374258,
+          "delta": 0.160115,
+          "pct_change": 74.77
+        },
+        "workload": {
+          "pre_mean": 1.074282,
+          "post_mean": 0.855381,
+          "delta": -0.218901,
+          "pct_change": -20.38
+        }
+      }
+    },
+    "related_logs": {
+      "available": true,
+      "total_rows": 110067,
+      "error_level_total": 0,
+      "warn_level_total": 0,
+      "error_keyword_total": 179,
+      "explicit_trace_id_matches": 0,
+      "root_cause_error_level_pre": 0,
+      "root_cause_error_level_post": 0,
+      "file_reference": "data/processed/logs/re2ob_checkoutservice_cpu_2.parquet"
+    },
+    "related_metrics": {
+      "available": true,
+      "total_long_rows": 68820,
+      "observed_rows": 66846,
+      "root_cause_pre_windows": 720,
+      "root_cause_post_windows": 210,
+      "wide_file_reference": "data/processed/metrics/wide/re2ob_checkoutservice_cpu_2.parquet",
+      "long_file_reference": "data/processed/metrics/long/re2ob_checkoutservice_cpu_2.parquet"
+    },
+    "related_traces": {
+      "available": true,
+      "total_spans": 199960,
+      "unique_traces": 12257,
+      "error_spans_total": 0,
+      "orphan_spans_total": 236,
+      "root_cause_mean_duration_ms_pre": 11.694234,
+      "root_cause_mean_duration_ms_post": 20.631742,
+      "file_reference": "data/processed/traces/re2ob_checkoutservice_cpu_2.parquet"
+    },
+    "deployment_events": null,
+    "remediation_information": null,
+    "trigger_event_note": "Controlled fault injection recorded at injection_timestamp; no external deployment or config-change event exists in RCAEval.",
+    "source_references": {
+      "dataset_repository": "phamquiluan/RCAEval",
+      "source_case_id": "re2ob_checkoutservice_cpu_2",
+      "raw": {
+        "inject_time": "data/raw/rcaeval/re2ob_checkoutservice_cpu_2/inject_time.txt",
+        "metrics": "data/raw/rcaeval/re2ob_checkoutservice_cpu_2/metrics.parquet",
+        "logs": "data/raw/rcaeval/re2ob_checkoutservice_cpu_2/logs.parquet",
+        "traces": "data/raw/rcaeval/re2ob_checkoutservice_cpu_2/traces.parquet"
+      },
+      "processed": {
+        "metrics_wide": "data/processed/metrics/wide/re2ob_checkoutservice_cpu_2.parquet",
+        "metrics_long": "data/processed/metrics/long/re2ob_checkoutservice_cpu_2.parquet",
+        "logs": "data/processed/logs/re2ob_checkoutservice_cpu_2.parquet",
+        "traces": "data/processed/traces/re2ob_checkoutservice_cpu_2.parquet",
+        "correlated_windows": "data/correlated/service_windows/re2ob_checkoutservice_cpu_2.parquet",
+        "correlation_summary": "data/correlated/case_summaries/re2ob_checkoutservice_cpu_2.json"
+      }
+    },
+    "label_source": "rcaeval_ground_truth",
+    "confidence_or_verification_status": "source_labelled_fault_injection",
+    "missing_fields": [
+      "deployment_events",
+      "remediation_information"
+    ]
+  },
+  {
+    "incident_id": "INC-0172",
+    "case_id": "re2ss_user_loss_1",
+    "benchmark": "RE2-SS",
+    "system": "ss",
+    "system_name": "Sock Shop",
+    "affected_service": "user",
+    "fault_type": "loss",
+    "fault_description": "network packet loss",
+    "repetition": 1,
+    "injection_timestamp": "2024-01-18T22:21:00+00:00",
+    "injection_epoch_seconds": 1705616460,
+    "time_start_utc": "2024-01-18T22:09:00+00:00",
+    "time_end_utc": "2024-01-18T22:33:00+00:00",
+    "duration_minutes": 24.0,
+    "symptoms": [
+      {
+        "symptom_type": "cpu_decrease",
+        "modality": "metrics",
+        "service_name": "user",
+        "description": "Observed cpu mean decrease of -79.0% (pre=1.014, post=0.2126) on root-cause service.",
+        "pre_value": 1.013968,
+        "post_value": 0.212647,
+        "delta": -0.801321,
+        "pct_change": -79.03,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p50_increase",
+        "modality": "metrics",
+        "service_name": "user",
+        "description": "Observed latency_p50 mean increase of +3938.9% (pre=0.004394, post=0.1775) on root-cause service.",
+        "pre_value": 0.004394,
+        "post_value": 0.17747,
+        "delta": 0.173076,
+        "pct_change": 3938.92,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p90_increase",
+        "modality": "metrics",
+        "service_name": "user",
+        "description": "Observed latency_p90 mean increase of +10215.5% (pre=0.008824, post=0.9102) on root-cause service.",
+        "pre_value": 0.008824,
+        "post_value": 0.910238,
+        "delta": 0.901414,
+        "pct_change": 10215.48,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "workload_decrease",
+        "modality": "metrics",
+        "service_name": "user",
+        "description": "Observed workload mean decrease of -82.7% (pre=18.3, post=3.163) on root-cause service.",
+        "pre_value": 18.301689,
+        "post_value": 3.162813,
+        "delta": -15.138876,
+        "pct_change": -82.72,
+        "origin": "derived_from_telemetry"
+      }
+    ],
+    "symptoms_origin": "derived_from_telemetry_pre_vs_post_injection",
+    "root_cause": {
+      "service": "user",
+      "fault_type": "loss",
+      "description": "network packet loss",
+      "label_origin": "rcaeval_ground_truth_fault_injection",
+      "verification_status": "source_labelled"
+    },
+    "supporting_evidence": {
+      "correlation_window_rows": 21615,
+      "multi_modal_window_rows": 5454,
+      "three_modal_window_rows": 0,
+      "exact_id_log_trace_matches": 0,
+      "exact_parent_child_span_links": 0,
+      "services_observed_count": 15,
+      "missing_modalities": [
+        "traces"
+      ],
+      "root_cause_metric_shifts": {
+        "cpu": {
+          "pre_mean": 1.013968,
+          "post_mean": 0.212647,
+          "delta": -0.801321,
+          "pct_change": -79.03
+        },
+        "memory": {
+          "pre_mean": 9249718.044444,
+          "post_mean": 9354622.047157,
+          "delta": 104904.002713,
+          "pct_change": 1.13
+        },
+        "socket": {
+          "pre_mean": 25.0,
+          "post_mean": 28.499307,
+          "delta": 3.499307,
+          "pct_change": 14.0
+        },
+        "latency_p50": {
+          "pre_mean": 0.004394,
+          "post_mean": 0.17747,
+          "delta": 0.173076,
+          "pct_change": 3938.92
+        },
+        "latency_p90": {
+          "pre_mean": 0.008824,
+          "post_mean": 0.910238,
+          "delta": 0.901414,
+          "pct_change": 10215.48
+        },
+        "error": {
+          "pre_mean": null,
+          "post_mean": 0.04041,
+          "delta": null,
+          "pct_change": null
+        },
+        "workload": {
+          "pre_mean": 18.301689,
+          "post_mean": 3.162813,
+          "delta": -15.138876,
+          "pct_change": -82.72
+        }
+      }
+    },
+    "related_logs": {
+      "available": true,
+      "total_rows": 52488,
+      "error_level_total": 855,
+      "warn_level_total": 35,
+      "error_keyword_total": 3909,
+      "explicit_trace_id_matches": 0,
+      "root_cause_error_level_pre": 0,
+      "root_cause_error_level_post": 0,
+      "file_reference": "data/processed/logs/re2ss_user_loss_1.parquet"
+    },
+    "related_metrics": {
+      "available": true,
+      "total_long_rows": 113839,
+      "observed_rows": 107357,
+      "root_cause_pre_windows": 720,
+      "root_cause_post_windows": 721,
+      "wide_file_reference": "data/processed/metrics/wide/re2ss_user_loss_1.parquet",
+      "long_file_reference": "data/processed/metrics/long/re2ss_user_loss_1.parquet"
+    },
+    "related_traces": {
+      "available": false,
+      "total_spans": 0,
+      "unique_traces": 0,
+      "error_spans_total": 0,
+      "orphan_spans_total": 0,
+      "root_cause_mean_duration_ms_pre": null,
+      "root_cause_mean_duration_ms_post": null,
+      "file_reference": null
+    },
+    "deployment_events": null,
+    "remediation_information": null,
+    "trigger_event_note": "Controlled fault injection recorded at injection_timestamp; no external deployment or config-change event exists in RCAEval.",
+    "source_references": {
+      "dataset_repository": "phamquiluan/RCAEval",
+      "source_case_id": "re2ss_user_loss_1",
+      "raw": {
+        "inject_time": "data/raw/rcaeval/re2ss_user_loss_1/inject_time.txt",
+        "metrics": "data/raw/rcaeval/re2ss_user_loss_1/metrics.parquet",
+        "logs": "data/raw/rcaeval/re2ss_user_loss_1/logs.parquet",
+        "traces": null
+      },
+      "processed": {
+        "metrics_wide": "data/processed/metrics/wide/re2ss_user_loss_1.parquet",
+        "metrics_long": "data/processed/metrics/long/re2ss_user_loss_1.parquet",
+        "logs": "data/processed/logs/re2ss_user_loss_1.parquet",
+        "traces": null,
+        "correlated_windows": "data/correlated/service_windows/re2ss_user_loss_1.parquet",
+        "correlation_summary": "data/correlated/case_summaries/re2ss_user_loss_1.json"
+      }
+    },
+    "label_source": "rcaeval_ground_truth",
+    "confidence_or_verification_status": "source_labelled_fault_injection",
+    "missing_fields": [
+      "deployment_events",
+      "remediation_information",
+      "related_traces"
+    ]
+  },
+  {
+    "incident_id": "INC-0215",
+    "case_id": "re2tt_ts-order-service_socket_2",
+    "benchmark": "RE2-TT",
+    "system": "tt",
+    "system_name": "Train Ticket",
+    "affected_service": "ts-order-service",
+    "fault_type": "socket",
+    "fault_description": "socket exhaustion",
+    "repetition": 2,
+    "injection_timestamp": "2024-01-24T02:21:40+00:00",
+    "injection_epoch_seconds": 1706062900,
+    "time_start_utc": "2024-01-24T02:09:40+00:00",
+    "time_end_utc": "2024-01-24T02:33:40+00:00",
+    "duration_minutes": 24.0,
+    "symptoms": [
+      {
+        "symptom_type": "cpu_increase",
+        "modality": "metrics",
+        "service_name": "ts-order-service",
+        "description": "Observed cpu mean increase of +7783.5% (pre=0.4678, post=36.88) on root-cause service.",
+        "pre_value": 0.467818,
+        "post_value": 36.880407,
+        "delta": 36.412589,
+        "pct_change": 7783.49,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "disk_io_decrease",
+        "modality": "metrics",
+        "service_name": "ts-order-service",
+        "description": "Observed disk_io mean decrease of -77.6% (pre=4.725e+05, post=1.057e+05) on root-cause service.",
+        "pre_value": 472470.244536,
+        "post_value": 105651.258524,
+        "delta": -366818.986012,
+        "pct_change": -77.64,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p50_increase",
+        "modality": "metrics",
+        "service_name": "ts-order-service",
+        "description": "Observed latency_p50 mean increase of +690.2% (pre=0.01451, post=0.1147) on root-cause service.",
+        "pre_value": 0.014511,
+        "post_value": 0.11466,
+        "delta": 0.100149,
+        "pct_change": 690.16,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "latency_p90_increase",
+        "modality": "metrics",
+        "service_name": "ts-order-service",
+        "description": "Observed latency_p90 mean increase of +813.4% (pre=0.02427, post=0.2217) on root-cause service.",
+        "pre_value": 0.024267,
+        "post_value": 0.221662,
+        "delta": 0.197395,
+        "pct_change": 813.43,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "socket_increase",
+        "modality": "metrics",
+        "service_name": "ts-order-service",
+        "description": "Observed socket mean increase of +160.4% (pre=8.857, post=23.06) on root-cause service.",
+        "pre_value": 8.856944,
+        "post_value": 23.0638,
+        "delta": 14.206856,
+        "pct_change": 160.4,
+        "origin": "derived_from_telemetry"
+      },
+      {
+        "symptom_type": "trace_latency_increase",
+        "modality": "traces",
+        "service_name": "ts-order-service",
+        "description": "Observed mean span duration increase of +384.0% (pre=7.662 ms, post=37.080 ms).",
+        "pre_value": 7.661648,
+        "post_value": 37.07956,
+        "delta": 29.4179,
+        "pct_change": 383.96,
+        "origin": "derived_from_telemetry"
+      }
+    ],
+    "symptoms_origin": "derived_from_telemetry_pre_vs_post_injection",
+    "root_cause": {
+      "service": "ts-order-service",
+      "fault_type": "socket",
+      "description": "socket exhaustion",
+      "label_origin": "rcaeval_ground_truth_fault_injection",
+      "verification_status": "source_labelled"
+    },
+    "supporting_evidence": {
+      "correlation_window_rows": 97988,
+      "multi_modal_window_rows": 14837,
+      "three_modal_window_rows": 6304,
+      "exact_id_log_trace_matches": 0,
+      "exact_parent_child_span_links": 117110,
+      "services_observed_count": 68,
+      "missing_modalities": [],
+      "root_cause_metric_shifts": {
+        "cpu": {
+          "pre_mean": 0.467818,
+          "post_mean": 36.880407,
+          "delta": 36.412589,
+          "pct_change": 7783.49
+        },
+        "memory": {
+          "pre_mean": 256715383.466667,
+          "post_mean": 265684483.550624,
+          "delta": 8969100.083957,
+          "pct_change": 3.49
+        },
+        "disk_io": {
+          "pre_mean": 472470.244536,
+          "post_mean": 105651.258524,
+          "delta": -366818.986012,
+          "pct_change": -77.64
+        },
+        "socket": {
+          "pre_mean": 8.856944,
+          "post_mean": 23.0638,
+          "delta": 14.206856,
+          "pct_change": 160.4
+        },
+        "latency_p50": {
+          "pre_mean": 0.014511,
+          "post_mean": 0.11466,
+          "delta": 0.100149,
+          "pct_change": 690.16
+        },
+        "latency_p90": {
+          "pre_mean": 0.024267,
+          "post_mean": 0.221662,
+          "delta": 0.197395,
+          "pct_change": 813.43
+        },
+        "workload": {
+          "pre_mean": 0.395829,
+          "post_mean": 0.441327,
+          "delta": 0.045498,
+          "pct_change": 11.49
+        }
+      }
+    },
+    "related_logs": {
+      "available": true,
+      "total_rows": 57769,
+      "error_level_total": 0,
+      "warn_level_total": 0,
+      "error_keyword_total": 721,
+      "explicit_trace_id_matches": 0,
+      "root_cause_error_level_pre": 0,
+      "root_cause_error_level_post": 0,
+      "file_reference": "data/processed/logs/re2tt_ts-order-service_socket_2.parquet"
+    },
+    "related_metrics": {
+      "available": true,
+      "total_long_rows": 489940,
+      "observed_rows": 486984,
+      "root_cause_pre_windows": 720,
+      "root_cause_post_windows": 721,
+      "wide_file_reference": "data/processed/metrics/wide/re2tt_ts-order-service_socket_2.parquet",
+      "long_file_reference": "data/processed/metrics/long/re2tt_ts-order-service_socket_2.parquet"
+    },
+    "related_traces": {
+      "available": true,
+      "total_spans": 123607,
+      "unique_traces": 6494,
+      "error_spans_total": 0,
+      "orphan_spans_total": 4,
+      "root_cause_mean_duration_ms_pre": 7.661648,
+      "root_cause_mean_duration_ms_post": 37.07956,
+      "file_reference": "data/processed/traces/re2tt_ts-order-service_socket_2.parquet"
+    },
+    "deployment_events": null,
+    "remediation_information": null,
+    "trigger_event_note": "Controlled fault injection recorded at injection_timestamp; no external deployment or config-change event exists in RCAEval.",
+    "source_references": {
+      "dataset_repository": "phamquiluan/RCAEval",
+      "source_case_id": "re2tt_ts-order-service_socket_2",
+      "raw": {
+        "inject_time": "data/raw/rcaeval/re2tt_ts-order-service_socket_2/inject_time.txt",
+        "metrics": "data/raw/rcaeval/re2tt_ts-order-service_socket_2/metrics.parquet",
+        "logs": "data/raw/rcaeval/re2tt_ts-order-service_socket_2/logs.parquet",
+        "traces": "data/raw/rcaeval/re2tt_ts-order-service_socket_2/traces.parquet"
+      },
+      "processed": {
+        "metrics_wide": "data/processed/metrics/wide/re2tt_ts-order-service_socket_2.parquet",
+        "metrics_long": "data/processed/metrics/long/re2tt_ts-order-service_socket_2.parquet",
+        "logs": "data/processed/logs/re2tt_ts-order-service_socket_2.parquet",
+        "traces": "data/processed/traces/re2tt_ts-order-service_socket_2.parquet",
+        "correlated_windows": "data/correlated/service_windows/re2tt_ts-order-service_socket_2.parquet",
+        "correlation_summary": "data/correlated/case_summaries/re2tt_ts-order-service_socket_2.json"
+      }
+    },
+    "label_source": "rcaeval_ground_truth",
+    "confidence_or_verification_status": "source_labelled_fault_injection",
+    "missing_fields": [
+      "deployment_events",
+      "remediation_information"
+    ]
+  }
+]

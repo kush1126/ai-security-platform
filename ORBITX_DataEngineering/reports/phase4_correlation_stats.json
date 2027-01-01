@@ -1,0 +1,13 @@
+{
+  "generated_at_utc": "2026-12-30T17:00:22.930168+00:00",
+  "elapsed_seconds": 723.05,
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "total_cases": 270,
+    "multi_modal_cases": 270,
+    "three_modal_cases": 179,
+    "total_correlated_service_seconds": 12321948
+  },
+  "total_storage_bytes": 164760981
+}
