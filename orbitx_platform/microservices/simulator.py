@@ -157,23 +157,61 @@ class MicroservicesCluster:
             self.services[svc] = st
 
     def get_runtime_process_metrics(self) -> dict[str, Any]:
-        """Return actual OS-level metrics for the running ORBIT-X Python process and host via psutil."""
+        """Return clearly separated ORBIT-X Host Metrics, ORBIT-X Process Metrics, and unpopulated Customer slot."""
         try:
             mem = self._process.memory_info()
             vm = psutil.virtual_memory()
+            host_cpu = round(float(psutil.cpu_percent(interval=None)), 2)
+            host_mem_pct = round(float(vm.percent), 2)
+            host_mem_used_gb = round((vm.total - vm.available) / (1024 ** 3), 2)
+            host_mem_total_gb = round(vm.total / (1024 ** 3), 2)
+            proc_cpu = round(float(self._process.cpu_percent(interval=None)), 2)
+            proc_rss_mb = round(mem.rss / (1024 * 1024), 2)
+            proc_threads = self._process.num_threads()
+            uptime_s = round(time.time() - self._started_at, 1)
+
             return {
                 "source": "psutil_runtime",
+                "orbitx_host_metrics": {
+                    "label": "ORBIT-X Host Metrics",
+                    "metric_scope": "orbitx_host",
+                    "description": "CPU and RAM of the local machine running the ORBIT-X backend — NOT customer infrastructure.",
+                    "cpu_pct": host_cpu,
+                    "memory_pct": host_mem_pct,
+                    "memory_used_gb": host_mem_used_gb,
+                    "memory_total_gb": host_mem_total_gb,
+                },
+                "orbitx_process_metrics": {
+                    "label": "ORBIT-X Process Metrics",
+                    "metric_scope": "orbitx_process",
+                    "description": "CPU, RSS memory, threads, and uptime of the Python process running ORBIT-X itself.",
+                    "pid": self._process.pid,
+                    "cpu_pct": proc_cpu,
+                    "memory_rss_mb": proc_rss_mb,
+                    "threads": proc_threads,
+                    "uptime_seconds": uptime_s,
+                },
+                "customer_infrastructure_metrics": {
+                    "label": "Customer Infrastructure Metrics",
+                    "metric_scope": "customer_infrastructure",
+                    "description": "Reserved for external customer company infrastructure/service agents keyed by tenant_id and resource_id.",
+                    "connected": False,
+                    "registered_tenants": [],
+                    "tenants": {},
+                    "note": "No customer infrastructure agent connected. Local ORBIT-X host/process metrics are never shown as customer metrics.",
+                },
+                # Backwards-compatible flat keys for existing callers/tests
                 "process_pid": self._process.pid,
-                "process_cpu_pct": round(float(self._process.cpu_percent(interval=None)), 2),
-                "process_memory_rss_mb": round(mem.rss / (1024 * 1024), 2),
-                "process_threads": self._process.num_threads(),
-                "uptime_seconds": round(time.time() - self._started_at, 1),
-                "host_cpu_pct": round(float(psutil.cpu_percent(interval=None)), 2),
-                "host_memory_pct": round(float(vm.percent), 2),
-                "host_memory_used_gb": round((vm.total - vm.available) / (1024 ** 3), 2),
-                "host_memory_total_gb": round(vm.total / (1024 ** 3), 2),
+                "process_cpu_pct": proc_cpu,
+                "process_memory_rss_mb": proc_rss_mb,
+                "process_threads": proc_threads,
+                "uptime_seconds": uptime_s,
+                "host_cpu_pct": host_cpu,
+                "host_memory_pct": host_mem_pct,
+                "host_memory_used_gb": host_mem_used_gb,
+                "host_memory_total_gb": host_mem_total_gb,
                 "per_service_os_metrics_available": False,
-                "note": "Services run in-process without separate containers; OS CPU/memory is measured for the platform process and host, not fabricated per service.",
+                "note": "ORBIT-X Host/Process metrics measure only the platform runtime. Simulated Service Metrics are separate; customer infrastructure metrics remain N/A until an agent is connected.",
             }
         except Exception as exc:
             return {"source": "psutil_runtime", "error": str(exc), "per_service_os_metrics_available": False}
@@ -489,6 +527,9 @@ class MicroservicesCluster:
 
             metrics.append({
                 "timestamp": now_iso,
+                "tenant_id": "simulation-local",
+                "resource_id": f"sim-{svc}",
+                "metric_scope": "simulated_service",
                 "service_name": svc,
                 "cpu_usage": None,
                 "memory_usage": None,
@@ -534,6 +575,9 @@ class MicroservicesCluster:
                     p95_latency_ms=p95_lat,
                     cpu_usage=None,
                     memory_usage=None,
+                    tenant_id="simulation-local",
+                    resource_id=f"sim-{svc}",
+                    metric_scope="simulated_service",
                     active_version=st.active_version,
                     replicas=[r.model_copy() for r in st.replicas],
                     dependencies=list(self.dependencies[svc]),

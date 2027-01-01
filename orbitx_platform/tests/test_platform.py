@@ -471,3 +471,50 @@ def test_forensic_fixes_evidence_rca_replica_isolation_and_idempotency(tmp_path:
         platform.collector.shutdown()
 
     asyncio.run(_run())
+
+
+def test_metric_origin_separation_and_multi_tenant_schema_readiness() -> None:
+    cluster = MicroservicesCluster(seed=1)
+    pt = cluster.get_runtime_process_metrics()
+    assert pt["orbitx_host_metrics"]["label"] == "ORBIT-X Host Metrics"
+    assert pt["orbitx_host_metrics"]["metric_scope"] == "orbitx_host"
+    assert pt["orbitx_process_metrics"]["label"] == "ORBIT-X Process Metrics"
+    assert pt["orbitx_process_metrics"]["metric_scope"] == "orbitx_process"
+    cust = pt["customer_infrastructure_metrics"]
+    assert cust["metric_scope"] == "customer_infrastructure"
+    assert cust["connected"] is False
+    assert cust["tenants"] == {}
+    assert cust["registered_tenants"] == []
+
+    snaps = cluster.get_snapshots()
+    assert all(s.metric_scope == "simulated_service" for s in snaps)
+    assert all(s.tenant_id == "simulation-local" and s.resource_id == f"sim-{s.service_name}" for s in snaps)
+    assert all(s.cpu_usage is None and s.memory_usage is None for s in snaps)
+
+    # Multi-tenant telemetry event preserves tenant_id, resource_id, and customer metric_scope through DE
+    de = StreamingTelemetryProcessor()
+    ts = datetime(2027, 1, 1, 12, 0, 10, tzinfo=timezone.utc).isoformat()
+    ev = TelemetryEvent(
+        event_id="cust_met_1",
+        modality="metric",
+        timestamp=ts,
+        ingested_at_ns=time.perf_counter_ns(),
+        source_type="real",
+        metric_scope="customer_infrastructure",
+        tenant_id="acme-corp",
+        resource_id="prod-eks-node-01",
+        payload={
+            "timestamp": ts,
+            "service_name": "payment",
+            "cpu_usage": 42.5,
+            "memory_usage": 61.0,
+            "request_count": 12,
+            "error_rate": 0.0,
+            "response_latency_ms": 18.4,
+        },
+    )
+    res = de.process_event(ev)
+    assert res["accepted"] is True
+    assert res["record"]["tenant_id"] == "acme-corp"
+    assert res["record"]["resource_id"] == "prod-eks-node-01"
+    assert res["record"]["metric_scope"] == "customer_infrastructure"

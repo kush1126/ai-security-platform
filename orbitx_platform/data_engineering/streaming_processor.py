@@ -268,6 +268,9 @@ class StreamingTelemetryProcessor:
             "incident_id": incident_id,
             "out_of_order": is_ooo,
             "exact_trace_match": False,
+            "tenant_id": str(obj.get("tenant_id") or event.tenant_id),
+            "resource_id": str(obj.get("resource_id") or event.resource_id) if (obj.get("resource_id") or event.resource_id) else None,
+            "metric_scope": str(obj.get("metric_scope") or event.metric_scope),
             "source_type": event.source_type,
         }
         self.logs.append(record)
@@ -346,6 +349,9 @@ class StreamingTelemetryProcessor:
             "has_missing_metric": has_missing,
             "out_of_order": is_ooo,
             "scenario_id": str(obj.get("scenario_id") or "live_stream"),
+            "tenant_id": str(obj.get("tenant_id") or event.tenant_id),
+            "resource_id": str(obj.get("resource_id") or event.resource_id) if (obj.get("resource_id") or event.resource_id) else None,
+            "metric_scope": str(obj.get("metric_scope") or event.metric_scope),
             "source_type": event.source_type,
         }
         self.metrics.append(record)
@@ -414,6 +420,9 @@ class StreamingTelemetryProcessor:
             "is_root_span": parent_span_id is None,
             "out_of_order": is_ooo,
             "scenario_id": str(obj.get("scenario_id") or "live_stream"),
+            "tenant_id": str(obj.get("tenant_id") or event.tenant_id),
+            "resource_id": str(obj.get("resource_id") or event.resource_id) if (obj.get("resource_id") or event.resource_id) else None,
+            "metric_scope": str(obj.get("metric_scope") or event.metric_scope),
             "source_type": event.source_type,
         }
         self.traces.append(record)

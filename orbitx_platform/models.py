@@ -8,6 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 DataSourceKind = Literal["real", "synthetic", "mock"]
+MetricScope = Literal["orbitx_host", "orbitx_process", "simulated_service", "customer_infrastructure"]
 ServiceHealthStatus = Literal["healthy", "degraded", "unhealthy"]
 IncidentSeverity = Literal["info", "warning", "high", "critical"]
 IncidentStatus = Literal[
@@ -34,12 +35,25 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+class RegisteredTenant(BaseModel):
+    """Schema readiness for multiple customer companies (no auth/agent implemented yet)."""
+
+    tenant_id: str
+    display_name: str
+    registered_resource_ids: list[str] = Field(default_factory=list)
+    registered_services: list[str] = Field(default_factory=list)
+    agent_connected: bool = False
+
+
 class TelemetryEvent(BaseModel):
     event_id: str
     modality: Literal["log", "metric", "trace"]
     timestamp: str
     ingested_at_ns: int
     source_type: DataSourceKind = "synthetic"
+    metric_scope: MetricScope = "simulated_service"
+    tenant_id: str = "simulation-local"
+    resource_id: str | None = None
     payload: dict[str, Any]
     correlation_id: str | None = None
     trace_id: str | None = None
@@ -71,7 +85,10 @@ class ServiceSnapshot(BaseModel):
     cpu_usage: float | None = None
     memory_usage: float | None = None
     latency_source: str = "measured_perf_counter_ns"
-    metrics_note: str = "In-process simulator: request/error/latency measured directly; per-service OS CPU/mem N/A."
+    metrics_note: str = "Simulated Service Metrics (in-process): request/error/latency measured directly; OS CPU/RAM N/A."
+    tenant_id: str = "simulation-local"
+    resource_id: str | None = None
+    metric_scope: MetricScope = "simulated_service"
     active_version: str = "v1.2.0"
     replicas: list[ServiceReplica] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)

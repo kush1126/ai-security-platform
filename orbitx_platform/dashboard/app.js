@@ -134,22 +134,41 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Actual Runtime Process &amp; Host Resources (psutil)</h2>
-          <span class="badge badge-real">RUNTIME MEASUREMENT</span>
+          <div>
+            <h2 class="card-title">ORBIT-X Platform Runtime Metrics (Not Customer Infrastructure)</h2>
+            <div class="card-sub">Separated by origin so local ORBIT-X machine/process usage is never confused with a customer company's servers.</div>
+          </div>
+          <span class="badge badge-real">PLATFORM RUNTIME</span>
         </div>
-        <div class="grid grid-4">
-          <div><div class="kpi-label">Process CPU</div><div class="mono mt-8">${fmtPct(pt.process_cpu_pct)}</div></div>
-          <div><div class="kpi-label">Process RAM (RSS)</div><div class="mono mt-8">${fmtNum(pt.process_memory_rss_mb, " MB")}</div></div>
-          <div><div class="kpi-label">Host CPU / RAM</div><div class="mono mt-8">${fmtPct(pt.host_cpu_pct)} / ${fmtPct(pt.host_memory_pct)}</div></div>
-          <div><div class="kpi-label">PID / Threads / Uptime</div><div class="mono mt-8">${fmtNum(pt.process_pid)} / ${fmtNum(pt.process_threads)} / ${fmtNum(pt.uptime_seconds, "s")}</div></div>
+        <div class="grid grid-3">
+          <div style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border)">
+            <div class="kpi-label">ORBIT-X Host Metrics</div>
+            <div class="mono mt-8">CPU: ${fmtPct(pt.orbitx_host_metrics ? pt.orbitx_host_metrics.cpu_pct : pt.host_cpu_pct)}</div>
+            <div class="mono">RAM: ${fmtPct(pt.orbitx_host_metrics ? pt.orbitx_host_metrics.memory_pct : pt.host_memory_pct)} (${fmtNum(pt.orbitx_host_metrics ? pt.orbitx_host_metrics.memory_used_gb : pt.host_memory_used_gb, " GB")} / ${fmtNum(pt.orbitx_host_metrics ? pt.orbitx_host_metrics.memory_total_gb : pt.host_memory_total_gb, " GB")})</div>
+            <div class="kpi-note">Local machine running the ORBIT-X backend (via psutil).</div>
+          </div>
+          <div style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border)">
+            <div class="kpi-label">ORBIT-X Process Metrics</div>
+            <div class="mono mt-8">CPU: ${fmtPct(pt.orbitx_process_metrics ? pt.orbitx_process_metrics.cpu_pct : pt.process_cpu_pct)} | RSS: ${fmtNum(pt.orbitx_process_metrics ? pt.orbitx_process_metrics.memory_rss_mb : pt.process_memory_rss_mb, " MB")}</div>
+            <div class="mono">PID: ${fmtNum(pt.process_pid)} | Threads: ${fmtNum(pt.process_threads)} | Up: ${fmtNum(pt.uptime_seconds, "s")}</div>
+            <div class="kpi-note">Python process running the ORBIT-X backend itself.</div>
+          </div>
+          <div style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border)">
+            <div class="kpi-label">Customer Infrastructure Metrics</div>
+            <div class="mono mt-8 muted">Not Connected — N/A</div>
+            <div class="mono muted">Tenants registered: 0</div>
+            <div class="kpi-note">Reserved for future external customer agents (keyed by <span class="mono">tenant_id</span> + <span class="mono">resource_id</span>).</div>
+          </div>
         </div>
-        <div class="card-sub mt-8">Per-service OS container CPU/memory are honestly reported as <strong>N/A</strong> because all 6 services currently run in-process without separate containers.</div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Live Service Health Summary</h2>
-          <span class="badge badge-synth">SYNTHETIC TRAFFIC · MEASURED EXEC</span>
+          <div>
+            <h2 class="card-title">Simulated Service Metrics</h2>
+            <div class="card-sub">In-process 6-service test simulator (<span class="mono">tenant_id: simulation-local</span>) — request, error, and latency measured per call; container CPU/RAM are N/A.</div>
+          </div>
+          <span class="badge badge-synth">SIMULATED SERVICE METRICS</span>
         </div>
         <div class="grid grid-3">${svcBadges}</div>
       </div>
@@ -298,7 +317,9 @@
 
     document.getElementById("content").innerHTML = `
       <div class="banner-info" style="padding:10px 14px;border-radius:8px">
-        All 6 microservices run in an isolated local simulator (<span class="badge badge-synth">SYNTHETIC</span>).
+        <strong>Simulated Service Metrics</strong> — in-process 6-service test simulator (<span class="mono">tenant_id: simulation-local</span>).
+        Container OS CPU/RAM are <strong>N/A</strong>; local ORBIT-X Host/Process CPU &amp; RAM are tracked separately on the Main Dashboard.
+        Customer infrastructure metrics are <strong>Not Connected</strong>.
         Payment idempotency ledger: <strong>${data.payment_ledger.unique_payments_authorized}</strong> unique authorized,
         <strong>${data.payment_ledger.duplicate_payments_prevented}</strong> duplicates prevented,
         <strong>${data.payment_ledger.duplicate_transactions_created}</strong> duplicate charges created.
@@ -629,19 +650,20 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h2 class="card-title">Data Category Separation &amp; Process Resources</h2><span class="badge badge-real">psutil RUNTIME</span></div>
+        <div class="card-header"><h2 class="card-title">Metric Origin Separation &amp; Tenant Readiness</h2><span class="badge badge-real">ORBIT-X RUNTIME</span></div>
         <div class="grid grid-2">
           <div>
-            <div><span class="badge badge-real">RUNTIME</span> ${esc(ver.data_categories.runtime_measurements)}</div>
-            <div class="mt-8"><span class="badge badge-synth">SYNTHETIC</span> ${esc(ver.data_categories.synthetic_test_traffic)}</div>
+            <div><span class="badge badge-real">HOST</span> <strong>ORBIT-X Host Metrics:</strong> Local machine running the ORBIT-X backend (psutil).</div>
+            <div class="mt-8"><span class="badge badge-real">PROCESS</span> <strong>ORBIT-X Process Metrics:</strong> Python backend process CPU/RAM/threads (psutil).</div>
+            <div class="mt-8"><span class="badge badge-synth">SIMULATED</span> <strong>Simulated Service Metrics:</strong> 6-service in-process simulator (<span class="mono">tenant_id=simulation-local</span>).</div>
             <div class="mt-8"><span class="badge badge-mock">MOCK</span> ${esc(ver.data_categories.mock_ai_predictions)}</div>
-            <div class="mt-8"><span class="badge badge-dryrun">HISTORICAL</span> ${esc(ver.data_categories.historical_test_results)}</div>
+            <div class="mt-8"><span class="badge badge-dryrun">CUSTOMER</span> <strong>Customer Infrastructure Metrics:</strong> Not Connected (N/A) — awaits external <span class="mono">tenant_id</span>/<span class="mono">resource_id</span> agents.</div>
           </div>
           <div class="mono" style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:12px">
-            PID: ${fmtNum(pt.process_pid)} | Threads: ${fmtNum(pt.process_threads)} | Uptime: ${fmtNum(pt.uptime_seconds, "s")}<br/>
-            Process CPU: ${fmtPct(pt.process_cpu_pct)} | Process RSS: ${fmtNum(pt.process_memory_rss_mb, " MB")}<br/>
-            Host CPU: ${fmtPct(pt.host_cpu_pct)} | Host RAM: ${fmtNum(pt.host_memory_used_gb, " GB")} / ${fmtNum(pt.host_memory_total_gb, " GB")} (${fmtPct(pt.host_memory_pct)})<br/>
-            Per-service container CPU/RAM: N/A (single-process mode)
+            <strong>ORBIT-X Host Metrics:</strong> CPU ${fmtPct(pt.host_cpu_pct)} | RAM ${fmtNum(pt.host_memory_used_gb, " GB")} / ${fmtNum(pt.host_memory_total_gb, " GB")} (${fmtPct(pt.host_memory_pct)})<br/>
+            <strong>ORBIT-X Process Metrics:</strong> PID ${fmtNum(pt.process_pid)} | CPU ${fmtPct(pt.process_cpu_pct)} | RSS ${fmtNum(pt.process_memory_rss_mb, " MB")} | Threads ${fmtNum(pt.process_threads)} | Up ${fmtNum(pt.uptime_seconds, "s")}<br/>
+            <strong>Simulated Service Metrics:</strong> Per-service OS CPU/RAM = N/A (in-process)<br/>
+            <strong>Customer Infrastructure Metrics:</strong> Not Connected — 0 registered tenants
           </div>
         </div>
       </div>
