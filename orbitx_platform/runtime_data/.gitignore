@@ -1,0 +1,3 @@
+# Transient local runtime outputs (settings, audit log, model-ready snapshots)
+*
+!.gitignore

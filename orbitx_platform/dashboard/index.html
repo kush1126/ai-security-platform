@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIT-X — Real-Time Monitoring &amp; Self-Healing Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">OX</div>
+        <div>
+          <div class="brand-title">ORBIT-X</div>
+          <div class="brand-sub">Reliability &amp; Self-Healing</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav-links">
+        <button class="nav-item active" data-page="overview">Main Dashboard</button>
+        <button class="nav-item" data-page="architecture">System Architecture</button>
+        <button class="nav-item" data-page="services">Services</button>
+        <button class="nav-item" data-page="incidents">Incidents <span class="nav-badge hidden" id="nav-inc-badge">0</span></button>
+        <button class="nav-item" data-page="telemetry">Telemetry &amp; Analytics</button>
+        <button class="nav-item" data-page="recovery">Recovery Management</button>
+        <button class="nav-item" data-page="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="source-legend">
+          <div class="legend-title">Data Provenance</div>
+          <div class="legend-row"><span class="badge badge-real">REAL</span> OTel SDK, DE rules, Recovery</div>
+          <div class="legend-row"><span class="badge badge-synth">SYNTH</span> 6-Service Traffic Sim</div>
+          <div class="legend-row"><span class="badge badge-mock">MOCK</span> Heuristic RCA Adapter</div>
+        </div>
+        <div class="ws-status"><span class="dot" id="ws-dot"></span><span id="ws-label">Connecting...</span></div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Main Dashboard</h1>
+          <span class="pill" id="global-health-pill">Checking...</span>
+          <span class="badge badge-mock" id="global-rca-badge">MOCK RCA ADAPTER</span>
+          <span class="badge badge-dryrun" id="global-dryrun-badge">DRY-RUN ON</span>
+        </div>
+        <div class="topbar-actions">
+          <select id="scenario-select" aria-label="Select test scenario">
+            <option value="payment_unavailable:true">Payment Service Failure (Auto-Recover)</option>
+            <option value="payment_unavailable:false">Payment Service Failure (Policy Mode)</option>
+            <option value="high_latency:true">Increased Latency (Order Service)</option>
+            <option value="database_connection_failure:true">Database Connection Failure</option>
+            <option value="elevated_error_rate:true">Elevated Error Rate (Bad Canary)</option>
+            <option value="health_check_failure:true">Auth Health-Check Failure</option>
+            <option value="unexpected_service_communication:true">Unexpected Service Call (FE→DB)</option>
+          </select>
+          <button class="btn btn-primary" id="btn-run-scenario">Run Test Scenario</button>
+          <button class="btn btn-secondary" id="btn-normal-op">Normal Operation</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <main class="content" id="content">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
